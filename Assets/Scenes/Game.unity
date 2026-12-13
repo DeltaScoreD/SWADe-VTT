@@ -2781,7 +2781,7 @@ GameObject:
   - component: {fileID: 28951204}
   - component: {fileID: 28951203}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: South Edge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2800,7 +2800,7 @@ Transform:
   m_LocalScale: {x: 21.4, y: 0.29999998, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1198392890}
+  m_Father: {fileID: 2027973604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &28951203
 MeshRenderer:
@@ -4884,16 +4884,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Tool
-        m_Mode: 5
+      - m_Target: {fileID: 2082135623}
+        m_TargetAssemblyTypeName: Swade.ToolController, Assembly-CSharp
+        m_MethodName: SelectObjects
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: select
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &66037328
@@ -8078,16 +8078,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Selection
-        m_Mode: 5
+      - m_Target: {fileID: 811060843}
+        m_TargetAssemblyTypeName: Swade.ContextMenuController, Assembly-CSharp
+        m_MethodName: OpenCheck
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: check
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &97310158
@@ -19386,6 +19386,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 207776138}
   m_CullTransparentMesh: 1
+--- !u!1 &207844268
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 207844270}
+  - component: {fileID: 207844269}
+  m_Layer: 0
+  m_Name: "\u0432"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &207844269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 207844268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7723f02f11010464d9912bc43ccbe1fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.EraserTool
+  session: {fileID: 276083027}
+  picker: {fileID: 1787098174}
+--- !u!4 &207844270
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 207844268}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 624328891}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &209732448
 GameObject:
   m_ObjectHideFlags: 0
@@ -23262,6 +23308,83 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 233869180}
   m_CullTransparentMesh: 1
+--- !u!1 &243113960
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 243113962}
+  - component: {fileID: 243113964}
+  - component: {fileID: 243113963}
+  - component: {fileID: 243113961}
+  m_Layer: 0
+  m_Name: Selection
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &243113961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243113960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 864620897e611914e8b6f314a449d486, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.TokenRotation
+  selection: {fileID: 243113964}
+  session: {fileID: 276083027}
+  stepDegrees: 45
+--- !u!4 &243113962
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243113960}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 624328891}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &243113963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243113960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fc01c7cafd8f704b86b1656675facb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.TokenMovement
+  session: {fileID: 276083027}
+  selection: {fileID: 243113964}
+  board: {fileID: 2027973605}
+--- !u!114 &243113964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243113960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 846b656ab55415a4dad5c2b665d6c179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.TokenSelection
+  session: {fileID: 276083027}
 --- !u!1 &244255383
 GameObject:
   m_ObjectHideFlags: 0
@@ -25701,7 +25824,7 @@ GameObject:
   - component: {fileID: 276083027}
   - component: {fileID: 276083028}
   m_Layer: 0
-  m_Name: SWADE
+  m_Name: GameSystems
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25734,29 +25857,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2846bb4a6b3ce174dae34064cc46cc03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SessionDataCheck
-  view: {fileID: 1787098172}
-  sun: {fileID: 1248498594}
-  board: {fileID: 866353918}
-  frame:
-  - {fileID: 342786645}
-  - {fileID: 384245401}
-  - {fileID: 28951202}
-  - {fileID: 931594303}
-  catalog: {fileID: 11400000, guid: 6557f6e5d50743c418e19e47903781ba, type: 2}
-  transparent: {fileID: 10753, guid: 0000000000000000f000000000000000, type: 0}
-  lit: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
-  desk: {fileID: 442116390}
-  grid: {fileID: 1709803128}
-  ruler: {fileID: 768886458}
-  dice: {fileID: 276083028}
-  mapPrefab: {fileID: 1309346793106477928, guid: 727d649b2650eed4783ded33af5c8cb1, type: 3}
-  notePrefab: {fileID: 5488664288269474492, guid: 1308ad3a08b02504d8cd5a4ecd484bc6, type: 3}
-  linePrefab: {fileID: 4845189452171389066, guid: cffc02c0a0628bf4fb15d23fdca80641, type: 3}
-  selectionPrefab: {fileID: 102290444198070341, guid: b517366d7539a8b4facc05014b504e15, type: 3}
-  trailPrefab: {fileID: 182155572283724357, guid: 88dd408241c4bf34ab81c32c2dac5b9d, type: 3}
-  labelPrefab: {fileID: 5729387496566269384, guid: fade248a8691c0b46bc071758725b0cf, type: 3}
-  pieces: {fileID: 2027973604}
-  navigation: {fileID: 1787098169}
+  mainCamera: {fileID: 1787098172}
+  modelCatalog: {fileID: 11400000, guid: 6557f6e5d50743c418e19e47903781ba, type: 2}
+  interfaceController: {fileID: 442116390}
+  cameraController: {fileID: 1787098169}
 --- !u!114 &276083028
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32479,7 +32583,7 @@ GameObject:
   - component: {fileID: 342786647}
   - component: {fileID: 342786646}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: North Edge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32493,12 +32597,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 342786644}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.12, z: 10.35}
   m_LocalScale: {x: 21.4, y: 0.3, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1198392890}
+  m_Father: {fileID: 2027973604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &342786646
 MeshRenderer:
@@ -35178,16 +35282,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Selection
-        m_Mode: 5
+      - m_Target: {fileID: 811060843}
+        m_TargetAssemblyTypeName: Swade.ContextMenuController, Assembly-CSharp
+        m_MethodName: OpenStates
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: states
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &374414046
@@ -36100,7 +36204,7 @@ GameObject:
   - component: {fileID: 384245403}
   - component: {fileID: 384245402}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: East Edge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36119,7 +36223,7 @@ Transform:
   m_LocalScale: {x: 0.7, y: 0.3, z: 21.4}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1198392890}
+  m_Father: {fileID: 2027973604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &384245402
 MeshRenderer:
@@ -40584,6 +40688,8 @@ MonoBehaviour:
     content: {fileID: 1415492739}
     prefab: {fileID: 9125231670117591473, guid: 6b4250d4db0df3540b8ca6d150b158aa, type: 3}
     empty: {fileID: 457918494}
+  boardView: {fileID: 2027973605}
+  boardInput: {fileID: 624328890}
 --- !u!114 &442116391
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43642,6 +43748,68 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
   m_Padding: {x: 0, y: 0, z: 0, w: 0}
   m_Softness: {x: 0, y: 0}
+--- !u!1 &478988208
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 478988209}
+  - component: {fileID: 478988210}
+  m_Layer: 0
+  m_Name: Tokens
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &478988209
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478988208}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2027973604}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &478988210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478988208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31b3fd52dd3deec47808e27d7307189d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.TokenSpawner
+  tokens: {fileID: 478988209}
+  maps: {fileID: 1882268305}
+  decorations: {fileID: 1543069894}
+  annotations: {fileID: 1628652868}
+  nameplates: {fileID: 433145359}
+  catalog: {fileID: 11400000, guid: 6557f6e5d50743c418e19e47903781ba, type: 2}
+  mapPrefab: {fileID: 1309346793106477928, guid: 727d649b2650eed4783ded33af5c8cb1, type: 3}
+  notePrefab: {fileID: 5488664288269474492, guid: 1308ad3a08b02504d8cd5a4ecd484bc6, type: 3}
+  linePrefab: {fileID: 4845189452171389066, guid: cffc02c0a0628bf4fb15d23fdca80641, type: 3}
+  selectionPrefab: {fileID: 102290444198070341, guid: b517366d7539a8b4facc05014b504e15, type: 3}
+  trailPrefab: {fileID: 182155572283724357, guid: 88dd408241c4bf34ab81c32c2dac5b9d, type: 3}
+  labelPrefab: {fileID: 5729387496566269384, guid: fade248a8691c0b46bc071758725b0cf, type: 3}
+  textures: {fileID: 1882268306}
+  walkSpeed: 6
+  runSpeed: 10
+  labelHeight: 1.68
+  selectedLabel: {r: 1, g: 0.81, b: 0.43, a: 1}
+  selectedLine: {r: 0, g: 1, b: 1, a: 1}
 --- !u!1 &479795381
 GameObject:
   m_ObjectHideFlags: 0
@@ -44286,9 +44454,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: UndoLine
+      - m_Target: {fileID: 1998657087}
+        m_TargetAssemblyTypeName: Swade.DrawingTool, Assembly-CSharp
+        m_MethodName: UndoLastLine
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -44568,16 +44736,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Tool
-        m_Mode: 5
+      - m_Target: {fileID: 2082135623}
+        m_TargetAssemblyTypeName: Swade.ToolController, Assembly-CSharp
+        m_MethodName: EditMap
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: edit
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &489018799
@@ -50177,16 +50345,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Selection
-        m_Mode: 5
+      - m_Target: {fileID: 811060843}
+        m_TargetAssemblyTypeName: Swade.ContextMenuController, Assembly-CSharp
+        m_MethodName: CreateCharacter
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: create
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &547080160
@@ -57555,6 +57723,70 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 624293255}
   m_CullTransparentMesh: 1
+--- !u!1 &624328889
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 624328891}
+  - component: {fileID: 624328890}
+  m_Layer: 0
+  m_Name: Tools
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &624328890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624328889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 594c99c8e1061024c93fdf79361599a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.BoardInput
+  interfaceController: {fileID: 442116390}
+  picker: {fileID: 1787098174}
+  context: {fileID: 811060843}
+  tools: {fileID: 2082135623}
+  selection: {fileID: 243113964}
+  movement: {fileID: 243113963}
+  rotation: {fileID: 243113961}
+  handles: {fileID: 1144870026}
+  ruler: {fileID: 768886460}
+  drawing: {fileID: 1998657087}
+  eraser: {fileID: 207844269}
+  target: {fileID: 1107675789}
+  dragThresholdPixels: 4
+  doubleClickSeconds: 0.32
+--- !u!4 &624328891
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624328889}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 768886459}
+  - {fileID: 1144870027}
+  - {fileID: 243113962}
+  - {fileID: 1107675790}
+  - {fileID: 1998657088}
+  - {fileID: 207844270}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &625507186
 GameObject:
   m_ObjectHideFlags: 0
@@ -62073,16 +62305,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Selection
-        m_Mode: 5
+      - m_Target: {fileID: 243113961}
+        m_TargetAssemblyTypeName: Swade.TokenRotation, Assembly-CSharp
+        m_MethodName: RotateSelected
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: rotate
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &670110997
@@ -69914,16 +70146,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Selection
-        m_Mode: 5
+      - m_Target: {fileID: 811060843}
+        m_TargetAssemblyTypeName: Swade.ContextMenuController, Assembly-CSharp
+        m_MethodName: ChooseAttackTarget
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: attack
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &760668662
@@ -70523,6 +70755,7 @@ GameObject:
   m_Component:
   - component: {fileID: 768886459}
   - component: {fileID: 768886458}
+  - component: {fileID: 768886460}
   m_Layer: 0
   m_Name: Ruler
   m_TagString: Untagged
@@ -70648,13 +70881,28 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 768886457}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 624328891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &768886460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 768886457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dfe24abe6374884485104dc476e743d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.RulerTool
+  line: {fileID: 768886458}
+  interfaceController: {fileID: 442116390}
+  lift: 0.09
 --- !u!1 &770203398
 GameObject:
   m_ObjectHideFlags: 0
@@ -74972,6 +75220,7 @@ GameObject:
   - component: {fileID: 811060841}
   - component: {fileID: 811060840}
   - component: {fileID: 811060839}
+  - component: {fileID: 811060843}
   m_Layer: 5
   m_Name: Selection
   m_TagString: Untagged
@@ -75086,6 +75335,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 811060837}
   m_CullTransparentMesh: 1
+--- !u!114 &811060843
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 811060837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f4071711eb60b745a7bc94875c68355, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.ContextMenuController
+  interfaceController: {fileID: 442116390}
+  selection: {fileID: 243113964}
+  board: {fileID: 2027973605}
+  tokenGap: 60
+  handlesGap: 182
 --- !u!1 &811648066
 GameObject:
   m_ObjectHideFlags: 0
@@ -78674,8 +78940,9 @@ GameObject:
   - component: {fileID: 866353919}
   - component: {fileID: 866353918}
   - component: {fileID: 866353917}
+  - component: {fileID: 866353920}
   m_Layer: 0
-  m_Name: Board
+  m_Name: Surface
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78689,12 +78956,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 866353915}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1198392890}
+  m_Father: {fileID: 2027973604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &866353917
 MeshCollider:
@@ -78775,6 +79042,29 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 866353915}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &866353920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 866353915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 956a91cfaa5c4c846ad828f2cb4e4abf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.BoardAppearance
+  surface: {fileID: 866353918}
+  sunlight: {fileID: 1248498594}
+  edges:
+  - {fileID: 342786645}
+  - {fileID: 384245401}
+  - {fileID: 28951202}
+  - {fileID: 931594303}
+  navigation: {fileID: 1787098169}
+  moss: {r: 0.52, g: 0.74, b: 0.61, a: 1}
+  slate: {r: 0.54, g: 0.65, b: 0.84, a: 1}
+  planeSize: 10
 --- !u!1 &868085858
 GameObject:
   m_ObjectHideFlags: 0
@@ -81255,16 +81545,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Tool
-        m_Mode: 5
+      - m_Target: {fileID: 2082135623}
+        m_TargetAssemblyTypeName: Swade.ToolController, Assembly-CSharp
+        m_MethodName: MeasureDistance
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: measure
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &907330907
@@ -82938,9 +83228,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: ClearLines
+      - m_Target: {fileID: 1998657087}
+        m_TargetAssemblyTypeName: Swade.DrawingTool, Assembly-CSharp
+        m_MethodName: ConfirmClearLines
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -84108,7 +84398,7 @@ GameObject:
   - component: {fileID: 931594305}
   - component: {fileID: 931594304}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: West Edge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84127,7 +84417,7 @@ Transform:
   m_LocalScale: {x: 0.7, y: 0.29999998, z: 21.4}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1198392890}
+  m_Father: {fileID: 2027973604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &931594304
 MeshRenderer:
@@ -89712,16 +90002,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Tool
-        m_Mode: 5
+      - m_Target: {fileID: 2082135623}
+        m_TargetAssemblyTypeName: Swade.ToolController, Assembly-CSharp
+        m_MethodName: MoveObjects
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: move
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &983946905
@@ -102693,6 +102983,51 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1106902112}
   m_CullTransparentMesh: 1
+--- !u!1 &1107675788
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1107675790}
+  - component: {fileID: 1107675789}
+  m_Layer: 0
+  m_Name: Target
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1107675789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1107675788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e921a354d7872af4d94940bc2462c219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.TargetSelection
+  interfaceController: {fileID: 442116390}
+--- !u!4 &1107675790
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1107675788}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 624328891}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1112216305
 GameObject:
   m_ObjectHideFlags: 0
@@ -106034,7 +106369,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1be7cc79e6c1a834399c5fa83ad996ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Swade.TransformHandles
-  ui: {fileID: 442116390}
+  interfaceController: {fileID: 442116390}
+  mainCamera: {fileID: 1787098172}
   moveRoot: {fileID: 510102045}
   rotateRoot: {fileID: 2050707123}
   arrows:
@@ -106047,6 +106383,8 @@ MonoBehaviour:
   - {fileID: 797290875}
   handlePixels: 105
   hitPixels: 11
+  distanceStep: 0.5
+  angleStep: 15
 --- !u!4 &1144870027
 Transform:
   m_ObjectHideFlags: 0
@@ -106055,14 +106393,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1144870025}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 510102045}
   - {fileID: 2050707123}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 624328891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1148538175
 GameObject:
@@ -108631,16 +108969,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Tool
-        m_Mode: 5
+      - m_Target: {fileID: 2082135623}
+        m_TargetAssemblyTypeName: Swade.ToolController, Assembly-CSharp
+        m_MethodName: AddNote
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: note
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1172107635
@@ -111636,7 +111974,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1198392890}
   m_Layer: 0
-  m_Name: Enviroment
+  m_Name: Environment
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111657,11 +111995,6 @@ Transform:
   m_Children:
   - {fileID: 1248498592}
   - {fileID: 80418169}
-  - {fileID: 866353916}
-  - {fileID: 342786645}
-  - {fileID: 384245401}
-  - {fileID: 28951202}
-  - {fileID: 931594303}
   - {fileID: 394308493}
   - {fileID: 635150352}
   - {fileID: 141390723}
@@ -116829,16 +117162,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Tool
-        m_Mode: 5
+      - m_Target: {fileID: 2082135623}
+        m_TargetAssemblyTypeName: Swade.ToolController, Assembly-CSharp
+        m_MethodName: EraseLines
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: erase
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1254567415
@@ -139303,16 +139636,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Tool
-        m_Mode: 5
+      - m_Target: {fileID: 2082135623}
+        m_TargetAssemblyTypeName: Swade.ToolController, Assembly-CSharp
+        m_MethodName: DrawLine
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: line
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1491905081
@@ -144735,6 +145068,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1541353410}
   m_CullTransparentMesh: 1
+--- !u!1 &1543069893
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1543069894}
+  m_Layer: 0
+  m_Name: Decorations
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1543069894
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543069893}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2027973604}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1543932370
 GameObject:
   m_ObjectHideFlags: 0
@@ -152151,6 +152515,37 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -320}
   m_SizeDelta: {x: 130, y: 48}
   m_Pivot: {x: 0, y: 1}
+--- !u!1 &1628652867
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1628652868}
+  m_Layer: 0
+  m_Name: Annotations
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1628652868
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1628652867}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2027973604}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1628843206
 GameObject:
   m_ObjectHideFlags: 0
@@ -157659,6 +158054,7 @@ GameObject:
   - component: {fileID: 1709803129}
   - component: {fileID: 1709803128}
   - component: {fileID: 1709803127}
+  - component: {fileID: 1709803130}
   m_Layer: 0
   m_Name: Grid
   m_TagString: Untagged
@@ -157731,13 +158127,31 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709803126}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 2027973604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1709803130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709803126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0fa3802812d6e84eb4d08c8774bf99b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.GridController
+  meshFilter: {fileID: 1709803128}
+  gridRenderer: {fileID: 1709803127}
+  lineWidth: 0.032
+  lineHeight: 0.055
+  lineColor: {r: 0.08, g: 0.06, b: 0.05, a: 0.48}
+  preferSceneMesh: 1
 --- !u!1 &1710319887
 GameObject:
   m_ObjectHideFlags: 0
@@ -160894,8 +161308,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
+      - m_Target: {fileID: 2082135623}
+        m_TargetAssemblyTypeName: Swade.ToolController, Assembly-CSharp
         m_MethodName: Fold
         m_Mode: 0
         m_Arguments:
@@ -165065,6 +165479,7 @@ GameObject:
   - component: {fileID: 1787098171}
   - component: {fileID: 1787098170}
   - component: {fileID: 1787098169}
+  - component: {fileID: 1787098174}
   m_Layer: 0
   m_Name: Camera
   m_TagString: Untagged
@@ -165084,6 +165499,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c11c4fa8bec15d84bbc38b96f3e70410, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlyCamera
+  interfaceController: {fileID: 442116390}
+  boardInput: {fileID: 624328890}
   moveSpeed: 10
   verticalSpeed: 8
   zoomSpeed: 0.02
@@ -165092,7 +165509,9 @@ MonoBehaviour:
   minHeight: 1
   maxHeight: 40
   boundsHalfSize: 30
-  dragging: 0
+  expandForLargeBoards: 1
+  focusPitch: 55
+  focusDistance: 9
 --- !u!114 &1787098170
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -165211,6 +165630,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1787098174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1787098168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae0e6f00f76a68f4eb47e65e71b72905, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.BoardPicker
+  mainCamera: {fileID: 1787098172}
+  session: {fileID: 276083027}
+  lineHitPixels: 12
 --- !u!1 &1789548583
 GameObject:
   m_ObjectHideFlags: 0
@@ -174478,6 +174912,51 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1881640094}
   m_CullTransparentMesh: 1
+--- !u!1 &1882268304
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1882268305}
+  - component: {fileID: 1882268306}
+  m_Layer: 0
+  m_Name: Maps
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1882268305
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1882268304}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2027973604}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1882268306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1882268304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1a271fed7e8a69469455c288ed338fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.TextureCache
+  session: {fileID: 276083027}
 --- !u!1 &1882658885
 GameObject:
   m_ObjectHideFlags: 0
@@ -175411,9 +175890,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: DeletePiece
+      - m_Target: {fileID: 243113964}
+        m_TargetAssemblyTypeName: Swade.TokenSelection, Assembly-CSharp
+        m_MethodName: DeleteSelectedTokens
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -178672,16 +179151,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Selection
-        m_Mode: 5
+      - m_Target: {fileID: 811060843}
+        m_TargetAssemblyTypeName: Swade.ContextMenuController, Assembly-CSharp
+        m_MethodName: OpenCharacterSheet
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: sheet
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1917810200
@@ -181524,16 +182003,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 442116390}
-        m_TargetAssemblyTypeName: Swade.Desk, Assembly-CSharp
-        m_MethodName: Selection
-        m_Mode: 5
+      - m_Target: {fileID: 811060843}
+        m_TargetAssemblyTypeName: Swade.ContextMenuController, Assembly-CSharp
+        m_MethodName: OpenProperties
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: more
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1954209059
@@ -184676,6 +185155,51 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1995212435}
   m_CullTransparentMesh: 1
+--- !u!1 &1998657086
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1998657088}
+  - component: {fileID: 1998657087}
+  m_Layer: 0
+  m_Name: Drawing
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1998657087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1998657086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4baff5c6ff101b84fb4b5281850eaf98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.DrawingTool
+  session: {fileID: 276083027}
+--- !u!4 &1998657088
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1998657086}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 624328891}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1999066796
 GameObject:
   m_ObjectHideFlags: 0
@@ -187777,8 +188301,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2027973604}
+  - component: {fileID: 2027973605}
   m_Layer: 0
-  m_Name: Pieces
+  m_Name: Board
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -187796,9 +188321,39 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 866353916}
+  - {fileID: 342786645}
+  - {fileID: 384245401}
+  - {fileID: 28951202}
+  - {fileID: 931594303}
+  - {fileID: 1709803129}
+  - {fileID: 478988209}
+  - {fileID: 1882268305}
+  - {fileID: 1628652868}
+  - {fileID: 1543069894}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2027973605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2027973603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51889b0f740f6a547991e5bbaf933b40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.BoardView
+  appearance: {fileID: 866353920}
+  grid: {fileID: 1709803130}
+  spawner: {fileID: 478988210}
+  selection: {fileID: 243113964}
+  picker: {fileID: 1787098174}
+  mainCamera: {fileID: 1787098172}
+  dice: {fileID: 276083028}
+  diceShader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
 --- !u!1 &2028007186
 GameObject:
   m_ObjectHideFlags: 0
@@ -193194,6 +193749,7 @@ GameObject:
   - component: {fileID: 2082135621}
   - component: {fileID: 2082135620}
   - component: {fileID: 2082135619}
+  - component: {fileID: 2082135623}
   m_Layer: 5
   m_Name: Toolbar
   m_TagString: Untagged
@@ -193306,6 +193862,55 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2082135617}
   m_CullTransparentMesh: 1
+--- !u!114 &2082135623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2082135617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a0095d704a4fc34683f49e8f839b23a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.ToolController
+  interfaceController: {fileID: 442116390}
+  bindings:
+  - tool: 0
+    shortcut: 36
+    button: {fileID: 66037327}
+    hostOnly: 0
+    hint: 
+  - tool: 1
+    shortcut: 27
+    button: {fileID: 983946904}
+    hostOnly: 0
+    hint: "\u041F\u0435\u0440\u0435\u043C\u0435\u0449\u0435\u043D\u0438\u0435  \xB7  \u043F\u043E\u0442\u044F\u043D\u0438\u0442\u0435 \u0437\u0430 \u043E\u0431\u044A\u0435\u043A\u0442"
+  - tool: 2
+    shortcut: 32
+    button: {fileID: 907330906}
+    hostOnly: 0
+    hint: "\u041F\u0440\u043E\u0442\u044F\u043D\u0438\u0442\u0435 \u043B\u0438\u043D\u0435\u0439\u043A\u0443  \xB7  Esc \u0434\u043B\u044F \u0432\u044B\u0445\u043E\u0434\u0430"
+  - tool: 3
+    shortcut: 16
+    button: {fileID: 489018798}
+    hostOnly: 1
+    hint: "\u041A\u0430\u0440\u0442\u044B \u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u044B  \xB7  \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043D\u0430 \u043F\u043E\u043B\u0435"
+  - tool: 4
+    shortcut: 26
+    button: {fileID: 1491905080}
+    hostOnly: 1
+    hint: "\u041F\u0440\u043E\u0442\u044F\u043D\u0438\u0442\u0435 \u043E\u0442\u0440\u0435\u0437\u043E\u043A  \xB7  Ctrl+Z \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C  \xB7  E \u043B\u0430\u0441\u0442\u0438\u043A"
+  - tool: 5
+    shortcut: 28
+    button: {fileID: 1172107634}
+    hostOnly: 1
+    hint: "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u043C\u0435\u0441\u0442\u043E \u0437\u0430\u043C\u0435\u0442\u043A\u0438"
+  - tool: 6
+    shortcut: 19
+    button: {fileID: 1254567414}
+    hostOnly: 1
+    hint: "\u041F\u0440\u043E\u0432\u0435\u0434\u0438\u0442\u0435 \u043F\u043E \u043B\u0438\u043D\u0438\u0438, \u0447\u0442\u043E\u0431\u044B \u0441\u0442\u0435\u0440\u0435\u0442\u044C \u0435\u0451  \xB7  Esc \u0434\u043B\u044F \u0432\u044B\u0445\u043E\u0434\u0430"
 --- !u!1 &2090303343
 GameObject:
   m_ObjectHideFlags: 0
@@ -198871,6 +199476,4 @@ SceneRoots:
   - {fileID: 355747164}
   - {fileID: 442116397}
   - {fileID: 2027973604}
-  - {fileID: 1709803129}
-  - {fileID: 768886459}
-  - {fileID: 1144870027}
+  - {fileID: 624328891}

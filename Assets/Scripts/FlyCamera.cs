@@ -1,75 +1,130 @@
+using Swade;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class FlyCamera : MonoBehaviour
+// Стартовая позиция и наклон берутся из Transform камеры в Game.
+[RequireComponent(typeof(Camera))]
+public sealed class FlyCamera : MonoBehaviour
 {
-    [SerializeField] float moveSpeed = 10, verticalSpeed = 8, zoomSpeed = .02f, rotateSpeed = .2f, smoothing = 10;
-    [SerializeField] float minHeight = 1, maxHeight = 40, boundsHalfSize = 30;
-    public System.Func<bool> Editing, OverUI;
-    public bool dragging;
+    [Header("Ввод")]
+    [SerializeField] private Desk interfaceController;
+    [SerializeField] private BoardInput boardInput;
+
+    [Header("Движение")]
+    [SerializeField, Range(2,60)] private float moveSpeed = 10;
+    [SerializeField, Min(0)] private float verticalSpeed = 8;
+    [SerializeField, Min(0)] private float zoomSpeed = .02f;
+    [SerializeField, Min(0)] private float rotateSpeed = .2f;
+    [SerializeField, Min(.1f)] private float smoothing = 10;
+
+    [Header("Границы")]
+    [SerializeField, Min(.1f)] private float minHeight = 1;
+    [SerializeField, Min(1)] private float maxHeight = 40;
+    [SerializeField, Min(1)] private float boundsHalfSize = 30;
+    [SerializeField, Tooltip("Расширять пределы для крупных карт, сохраняя заданные значения в Inspector.")]
+    private bool expandForLargeBoards = true;
+
+    [Header("Фокус на объекте")]
+    [SerializeField, Range(10,89)] private float focusPitch = 55;
+    [SerializeField, Min(1)] private float focusDistance = 9;
+
+    private Vector3 startPosition;
+    private Vector3 startAngles;
+    private Vector3 destination;
+    private float pitch;
+    private float yaw;
+    private float boardSize;
+
     public float Speed
     {
-        get => moveSpeed; set => moveSpeed = Mathf.Clamp(value, 2, 60);
+        get => moveSpeed;
+        set => moveSpeed = Mathf.Clamp(value, 2, 60);
     }
-    Vector3 target, home, angles;
-    public void Frame(Vector3 point)
+
+    private void Awake()
     {
-        pitch = 55;
-        target = point - Quaternion.Euler(pitch, yaw, 0) * Vector3.forward * 9;
-    }
-    float pitch, yaw;
-    void Start()
-    {
-        home = transform.position;
-        angles = transform.eulerAngles;
+        startPosition = transform.position;
+        startAngles = transform.eulerAngles;
         Center();
-        transform.SetPositionAndRotation(home, Quaternion.Euler(angles));
     }
+
     public void Center()
     {
-        target = home;
-        yaw = angles.y;
-        pitch = angles.x;
+        destination = startPosition;
+        yaw = startAngles.y;
+        pitch = startAngles.x;
     }
-    public void Bounds(float size)
+
+    public void Frame(Vector3 point)
     {
-        boundsHalfSize = Mathf.Max(30, size * .65f);
-        maxHeight = Mathf.Max(40, size * 1.5f);
+        pitch = focusPitch;
+        destination = point - Quaternion.Euler(pitch, yaw, 0) * Vector3.forward * focusDistance;
     }
+
+    public void Bounds(float size) => boardSize = size;
+
     public void TopDown()
     {
         pitch = 89;
         yaw = 0;
-        target = new Vector3(0, Mathf.Min(maxHeight, 24), -.4f);
+        destination = new Vector3(0, Mathf.Min(maxHeight, 24), -.4f);
     }
-    void LateUpdate()
+
+    private void LateUpdate()
     {
-        var m = Mouse.current;
-        var k = Keyboard.current;
-        if (m == null || k == null || Editing?.Invoke() == true || dragging)
+        if (interfaceController.Typing() || boardInput.CapturesPointer)
         {
-            target = transform.position;
+            destination = transform.position;
             return;
         }
-        var step = new Vector3((k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0), 0, (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0)).normalized;
-        target += Quaternion.Euler(0, yaw, 0) * step * (moveSpeed * Time.deltaTime);
-        target.y += ((k.leftShiftKey.isPressed ? 1 : 0) - (k.cKey.isPressed ? 1 : 0)) * verticalSpeed * Time.deltaTime;
-        if (OverUI?.Invoke() != true)
+
+        if (Keyboard.current != null)
+            Move(Keyboard.current);
+        if (Mouse.current != null && !interfaceController.Over())
+            OrbitAndZoom(Mouse.current);
+
+        float extent = boundsHalfSize;
+        float ceiling = maxHeight;
+        if (expandForLargeBoards)
         {
-            if (m.middleButton.isPressed)
-            {
-                var delta = m.delta.ReadValue();
-                yaw += delta.x * rotateSpeed;
-                pitch = Mathf.Clamp(pitch - delta.y * rotateSpeed, 10, 89);
-            }
-            float wheel = m.scroll.ReadValue().y;
-            if (Mathf.Abs(wheel) <= 1)
-                wheel *= 120;
-            target += Quaternion.Euler(pitch, yaw, 0) * Vector3.forward * Mathf.Clamp(wheel * zoomSpeed, -6, 6);
+            extent = Mathf.Max(extent, boardSize * .65f);
+            ceiling = Mathf.Max(ceiling, boardSize * 1.5f);
         }
-        target.x = Mathf.Clamp(target.x, -boundsHalfSize, boundsHalfSize);
-        target.z = Mathf.Clamp(target.z, -boundsHalfSize, boundsHalfSize);
-        target.y = Mathf.Clamp(target.y, minHeight, maxHeight);
-        transform.SetPositionAndRotation(Vector3.Lerp(transform.position, target, 1 - Mathf.Exp(-smoothing * Time.deltaTime)), Quaternion.Euler(pitch, yaw, 0));
+        destination.x = Mathf.Clamp(destination.x, -extent, extent);
+        destination.z = Mathf.Clamp(destination.z, -extent, extent);
+        destination.y = Mathf.Clamp(destination.y, minHeight, Mathf.Max(ceiling, minHeight));
+
+        float blend = 1 - Mathf.Exp(-smoothing * Time.deltaTime);
+        Vector3 position = Vector3.Lerp(transform.position, destination, blend);
+        transform.SetPositionAndRotation(position, Quaternion.Euler(pitch, yaw, 0));
+    }
+
+    private void Move(Keyboard keyboard)
+    {
+        Vector3 direction = Vector3.zero;
+        if (keyboard.wKey.isPressed) direction += Vector3.forward;
+        if (keyboard.sKey.isPressed) direction += Vector3.back;
+        if (keyboard.aKey.isPressed) direction += Vector3.left;
+        if (keyboard.dKey.isPressed) direction += Vector3.right;
+
+        Vector3 horizontal = Quaternion.Euler(0, yaw, 0) * direction.normalized;
+        destination += horizontal * (moveSpeed * Time.deltaTime);
+        if (keyboard.leftShiftKey.isPressed) destination.y += verticalSpeed * Time.deltaTime;
+        if (keyboard.cKey.isPressed) destination.y -= verticalSpeed * Time.deltaTime;
+    }
+
+    private void OrbitAndZoom(Mouse mouse)
+    {
+        if (mouse.middleButton.isPressed)
+        {
+            Vector2 delta = mouse.delta.ReadValue();
+            yaw += delta.x * rotateSpeed;
+            pitch = Mathf.Clamp(pitch - delta.y * rotateSpeed, 10, 89);
+        }
+        // В разных режимах Input System один шаг колеса даёт 1 или 120 единиц.
+        float scroll = mouse.scroll.ReadValue().y;
+        if (Mathf.Abs(scroll) <= 1) scroll *= 120;
+        float distance = Mathf.Clamp(scroll * zoomSpeed, -6, 6);
+        destination += Quaternion.Euler(pitch, yaw, 0) * Vector3.forward * distance;
     }
 }

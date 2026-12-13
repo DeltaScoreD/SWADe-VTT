@@ -38,8 +38,11 @@ namespace Swade
         public RectTransform hostControls;
         public RowList participants, files;
         [NonSerialized] public SessionDataCheck setup;
-        [NonSerialized] public BoardView view;
-        [NonSerialized] public Interaction input;
+        [Header("Поле")]
+        [SerializeField] private BoardView boardView;
+        [SerializeField] private BoardInput boardInput;
+        public BoardView view => boardView;
+        public BoardInput input => boardInput;
         [NonSerialized] public FlyCamera camera;
         public Room room => setup.Room;
         public World S => room.State;
@@ -68,11 +71,8 @@ namespace Swade
         public void Connect(SessionDataCheck game)
         {
             setup = game;
-            view = new BoardView(setup, room, names);
+            view.Initialize();
             camera = setup.navigation;
-            camera.OverUI = Over;
-            camera.Editing = Typing;
-            input = new Interaction(this);
             hostOnly.Show(room.Host);
             hostControls.Show(room.Host);
             room.Message += Toast;
@@ -85,7 +85,6 @@ namespace Swade
                 return;
             room.Message -= Toast;
             room.Changed -= Changed;
-            view?.Dispose();
         }
         public void ToggleHud()
         {
@@ -116,9 +115,9 @@ namespace Swade
             {
                 HideWindows();
                 library.Hide();
-                input.SelectTool("select");
+                input.ResetTools();
             }
-            view.Apply(d);
+            view.Apply(S, d);
             if (d.reset || d.characters.Count + d.pieces.Count + d.removed.Count > 0)
             {
                 input.Refresh();
@@ -187,42 +186,6 @@ namespace Swade
             ok?.Invoke();
         }
         public void ExitRoom() => Confirm("Вернуться в меню? Несохранённые изменения будут потеряны.", () => SceneManager.LoadScene("Menu"));
-        public void Tool(string key) => input.SelectTool(key);
-        public void Fold() => input.Fold();
-        public void UndoLine() => input.UndoLine();
-        public void ClearLines() => Confirm("Удалить все незаблокированные линии с поля?", () => room.Submit(new Command("clearLines")));
-        public void DeletePiece() => input.Delete();
-        public void Selection(string op)
-        {
-            var p = input.First;
-            if (p == null)
-                return;
-            switch (op)
-            {
-                case "sheet":
-                    sheets.Open(p.sheet);
-                    break;
-                case "rotate":
-                    input.Rotate();
-                    break;
-                case "check":
-                    sheets.Check(p.sheet);
-                    break;
-                case "attack":
-                    if (Selected != null)
-                        input.Target(Selected, "attack");
-                    break;
-                case "states":
-                    sheets.States(p.sheet);
-                    break;
-                case "create":
-                    library.Create(p.asset, p.id);
-                    break;
-                case "more":
-                    Details(p.id);
-                    break;
-            }
-        }
         public void Details(string id) => settings.Object(id);
         public void Note(Vector3 p)
         {

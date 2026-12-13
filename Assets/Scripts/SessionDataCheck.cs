@@ -1,34 +1,30 @@
 using UnityEngine;
-using TMPro;
+using UnityEngine.Serialization;
 using Swade;
 
 
 public class SessionDataCheck : MonoBehaviour
 {
-    public Camera view;
-    public Light sun;
-    public Renderer board;
-    public Transform[] frame;
-    public ModelCatalog catalog;
-    public Shader transparent, lit;
-    public Desk desk;
-    public MeshFilter grid;
-    public LineRenderer ruler;
-    public Dice3D dice;
-    public GameObject mapPrefab, notePrefab, linePrefab;
-    public LineRenderer selectionPrefab, trailPrefab;
-    public TMP_Text labelPrefab;
-    public Transform pieces;
-    public FlyCamera navigation;
+    [Header("Комната и поле")]
+    [SerializeField, FormerlySerializedAs("view")] private Camera mainCamera;
+    [SerializeField, FormerlySerializedAs("catalog")] private ModelCatalog modelCatalog;
+    [SerializeField, FormerlySerializedAs("desk")] private Desk interfaceController;
+    [SerializeField, FormerlySerializedAs("navigation")] private FlyCamera cameraController;
+
+    public Camera view => mainCamera;
+    public ModelCatalog catalog => modelCatalog;
+    public Desk desk => interfaceController;
+    public FlyCamera navigation => cameraController;
 
     public Room Room
     {
         get; private set;
     }
-    bool prior;
-    void Start()
+    private bool previousRunInBackground;
+
+    private void Start()
     {
-        prior = Application.runInBackground;
+        previousRunInBackground = Application.runInBackground;
         Application.runInBackground = true;
         var files = new Campaigns(Application.persistentDataPath);
         Room = new Room(files, (kind, key) => catalog.Find(kind, key) != null);
@@ -42,17 +38,19 @@ public class SessionDataCheck : MonoBehaviour
         Room.Start(SessionData.IsHost, SessionData.PlayerName, SessionData.Ip, SessionData.Port, secret);
         desk.Connect(this);
     }
-    void Update()
+
+    private void Update()
     {
         Room?.Pump();
         if (desk)
             desk.Tick();
     }
-    void OnDestroy()
+
+    private void OnDestroy()
     {
         if (desk)
             desk.Disconnect();
         Room?.Dispose();
-        Application.runInBackground = prior;
+        Application.runInBackground = previousRunInBackground;
     }
 }

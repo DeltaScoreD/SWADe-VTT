@@ -80,6 +80,65 @@ public class SmokeScenario : MonoBehaviour
     {
         if(timeout>0 && Time.realtimeSinceStartup>timeout){Debug.LogError("SMOKE TIMEOUT");Application.Quit(3);}
     }
+    IEnumerator Press(Key key)
+    {
+        InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key));
+        yield return null;
+        yield return null;
+        InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+        yield return null;
+    }
+
+    IEnumerator CheckBoardInput(Piece hero)
+    {
+        var room = table.Room;
+        var ui = table.desk;
+        var grid = FindAnyObjectByType<GridController>().GetComponent<MeshFilter>();
+        Mesh original = grid.sharedMesh;
+        room.Submit(new Command("board", key: "width", n: 2));
+        if (grid.sharedMesh == original || Mathf.RoundToInt(grid.sharedMesh.bounds.size.x) != room.State.board.width)
+            Debug.LogError("SMOKE GRID SIZE FAILURE");
+        room.Submit(new Command("board", key: "width", n: -2));
+        if (grid.sharedMesh != original) Debug.LogError("SMOKE GRID RESTORE FAILURE");
+
+        Vector2 ScreenAt(Vector3 point) => table.view.WorldToScreenPoint(point);
+        Vector2 from = ScreenAt(new Vector3(-2, 0, -4));
+        Vector2 to = ScreenAt(new Vector3(2, 0, -4));
+        int count = room.State.pieces.Count;
+        var ruler = FindAnyObjectByType<RulerTool>().GetComponent<LineRenderer>();
+        yield return Click(ui.tools[2]);
+        yield return Point(from, true);
+        yield return Point(to, true);
+        if (!ruler.enabled) Debug.LogError("SMOKE RULER SHOW FAILURE");
+        yield return Point(to, false);
+        if (ruler.enabled || count != room.State.pieces.Count) Debug.LogError("SMOKE RULER END FAILURE");
+
+        yield return Click(ui.tools[0]);
+        Vector3 initial = BoardView.At(hero);
+        Vector2 hit = ScreenAt(initial + Vector3.up * .7f);
+        Vector2 moved = hit + Vector2.right * (scene.width * .055f);
+        yield return Point(hit, true);
+        yield return Point(moved, true);
+        if (!ui.input.CapturesPointer || !ruler.enabled) Debug.LogError("SMOKE DRAG CAPTURE FAILURE");
+        yield return Press(Key.Escape);
+        yield return Point(moved, false);
+        if (ui.input.CapturesPointer || ruler.enabled || BoardView.At(hero) != initial)
+            Debug.LogError("SMOKE DRAG CANCEL FAILURE");
+        if (ui.view.Pick(hit, false) != hero.id) Debug.LogError("SMOKE CANCEL PICK FAILURE");
+        yield return Point(hit, true);
+        yield return Point(moved, true);
+        yield return Point(moved, false);
+        if (initial == BoardView.At(hero) || hero.x != Mathf.Floor(hero.x) + .5f || hero.z != Mathf.Floor(hero.z) + .5f)
+            Debug.LogError("SMOKE DRAG SNAP FAILURE " + initial + " -> " + BoardView.At(hero) + " selected " + ui.input.First?.id);
+        float yaw = hero.yaw;
+        yield return Click(ui.rotate);
+        if (Mathf.DeltaAngle(yaw, hero.yaw) != 45) Debug.LogError("SMOKE ROTATION FAILURE");
+        room.Submit(new Command("move", hero.id) { x = initial.x, z = initial.z });
+        room.Submit(new Command("rotate", hero.id, n: -45));
+        ui.input.Select(null);
+        Debug.Log("SMOKE BOARD grid, ruler, cancel, drag, rotate");
+    }
+
     IEnumerator Start()
     {
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-swadeSmoke");
@@ -133,6 +192,9 @@ public class SmokeScenario : MonoBehaviour
             var field=ui.sheets.fields[0].input;
             yield return Click(field);
             if(!ui.Typing())Debug.LogError("SMOKE FOCUS FAILURE");
+            Vector3 beforeTyping = app.view.transform.position;
+            yield return Press(Key.W);
+            if (app.view.transform.position != beforeTyping) Debug.LogError("SMOKE CAMERA FOCUS FAILURE");
             field.DeactivateInputField();EventSystem.current.SetSelectedGameObject(null);
             yield return Click(ui.sheets.attributes[0].up);
             if(c.Die("Agility")!=6)Debug.LogError("SMOKE STAT FAILURE");
@@ -142,6 +204,7 @@ public class SmokeScenario : MonoBehaviour
             if(!ui.sheets.check.Visible)Debug.LogError("SMOKE CHECK FAILURE");
             yield return Click(ui.sheets.check.close);yield return Click(ui.sheets.sheet.close);
             ui.input.Select(null);
+            yield return CheckBoardInput(hero);
             Vector2 At(Vector3 v)=>app.view.WorldToScreenPoint(v);
             Vector2 start=At(new Vector3(-2,0,-4)),end=At(new Vector3(2,0,-4));
             yield return Click(ui.tools[4]);
@@ -194,6 +257,10 @@ public class SmokeScenario : MonoBehaviour
                 ui.input.Place("token","Skeleton_Minion",new Vector3(n%8*2-7,0,n/8*2-7));
             }
             yield return new WaitForSecondsRealtime(1);
+            Vector3 beforeMovement = app.view.transform.position;
+            yield return Press(Key.W);
+            if (app.view.transform.position == beforeMovement) Debug.LogError("SMOKE CAMERA MOVE FAILURE");
+            Debug.Log("SMOKE CAMERA " + beforeMovement + " -> " + app.view.transform.position);
             float t=Time.realtimeSinceStartup;
             for(int frame=0;frame<90;frame++){app.view.Render();yield return null;}
             Debug.Log("SMOKE 40 TOKENS 90 FRAMES ms avg "+(Time.realtimeSinceStartup-t)*1000/90);

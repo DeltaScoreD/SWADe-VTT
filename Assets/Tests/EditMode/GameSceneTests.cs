@@ -9,6 +9,53 @@ namespace Swade.Tests
 {
     public class GameSceneTests
     {
+        private static void CheckListener(SerializedProperty call, string buttonName)
+        {
+            var target = call.FindPropertyRelative("m_Target").objectReferenceValue;
+            string method = call.FindPropertyRelative("m_MethodName").stringValue;
+            Assert.IsNotNull(target, buttonName);
+            Assert.IsNotEmpty(method, buttonName);
+            var mode = (UnityEngine.Events.PersistentListenerMode)call.FindPropertyRelative("m_Mode").intValue;
+            System.Type[] parameters = System.Type.EmptyTypes;
+            switch (mode)
+            {
+                case UnityEngine.Events.PersistentListenerMode.Int: parameters = new[] { typeof(int) }; break;
+                case UnityEngine.Events.PersistentListenerMode.String: parameters = new[] { typeof(string) }; break;
+                case UnityEngine.Events.PersistentListenerMode.Float: parameters = new[] { typeof(float) }; break;
+                case UnityEngine.Events.PersistentListenerMode.Bool: parameters = new[] { typeof(bool) }; break;
+                case UnityEngine.Events.PersistentListenerMode.Object:
+                    var type = call.FindPropertyRelative("m_Arguments.m_ObjectArgumentAssemblyTypeName");
+                    parameters = new[] { System.Type.GetType(type.stringValue) ?? typeof(Object) };
+                    break;
+            }
+            var handler = UnityEngine.Events.UnityEventBase.GetValidMethodInfo(target, method, parameters);
+            Assert.IsNotNull(handler, buttonName + " → " + target.name + "." + method);
+        }
+
+        private static void CheckBoardReferences(GameObject[] roots)
+        {
+            string[] components =
+            {
+                "SessionDataCheck", "FlyCamera", "BoardPicker", "BoardView", "BoardAppearance", "GridController",
+                "TokenSpawner", "TextureCache", "BoardInput", "TokenSelection", "TokenMovement", "TokenRotation",
+                "TargetSelection", "RulerTool", "DrawingTool", "EraserTool", "ToolController",
+                "ContextMenuController", "TransformHandles"
+            };
+            var behaviours = roots.SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true)).ToArray();
+            foreach (string type in components)
+            {
+                var matches = behaviours.Where(item => item && item.GetType().Name == type).ToArray();
+                Assert.AreEqual(1, matches.Length, type);
+                using var serialized = new SerializedObject(matches[0]);
+                var field = serialized.GetIterator();
+                while (field.NextVisible(true))
+                {
+                    if (field.propertyType == SerializedPropertyType.ObjectReference)
+                        Assert.IsNotNull(field.objectReferenceValue, type + "." + field.propertyPath);
+                }
+            }
+        }
+
         [Test]
         public void TableControlsAndHandlesExistBeforePlay()
         {
@@ -26,7 +73,9 @@ namespace Swade.Tests
                 Assert.IsNotNull(roots.Single(go => go.name == "EventSystem").GetComponent("InputSystemUIInputModule"));
                 foreach (string node in new[] { "Toolbar/erase", "Selection", "Asset Dock", "Drawing", "Windows/CharacterSheet/Body/Tabs", "Windows/Inventory", "Windows/Properties" })
                     Assert.IsNotNull(canvas.transform.Find(node), node);
-                var tools = roots.Single(go => go.name == "Transform Handles");
+                var tools = roots.Single(go => go.name == "Tools").transform.Find("Transform Handles");
+                Assert.IsNotNull(tools);
+                CheckBoardReferences(roots);
                 foreach (string mode in new[] { "Move", "Rotate" })
                     Assert.AreEqual(3, tools.transform.Find(mode).GetComponentsInChildren<LineRenderer>(true).Length);
                 foreach (var t in roots.SelectMany(go => go.GetComponentsInChildren<Transform>(true)))
@@ -39,9 +88,8 @@ namespace Swade.Tests
                     var calls = serialized.FindProperty("m_OnClick.m_PersistentCalls.m_Calls");
                     Assert.IsNotNull(calls, button.name);
                     Assert.Greater(calls.arraySize, 0, button.name);
-                    var first = calls.GetArrayElementAtIndex(0);
-                    Assert.IsNotNull(first.FindPropertyRelative("m_Target").objectReferenceValue, button.name);
-                    Assert.IsNotEmpty(first.FindPropertyRelative("m_MethodName").stringValue, button.name);
+                    for (int index = 0; index < calls.arraySize; index++)
+                        CheckListener(calls.GetArrayElementAtIndex(index), button.name);
                 }
             }
             finally
