@@ -1,0 +1,214 @@
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using Swade;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+public class SmokeScenario : MonoBehaviour
+{
+    [RuntimeInitializeOnLoadMethod]
+    static void Begin()
+    {
+        if(!Environment.GetCommandLineArgs().Contains("-swadeSmoke"))return;
+        Application.runInBackground=true;
+        var go=new GameObject("Smoke");DontDestroyOnLoad(go);go.AddComponent<SmokeScenario>();
+    }
+    string path;
+    bool host;
+    int errors;
+    float timeout;
+    void Fail(string txt,string trace,LogType type){if(type==LogType.Exception||type==LogType.Error)errors++;}
+    RenderTexture scene;
+    SessionDataCheck table;
+    void CaptureTargets(SessionDataCheck game)
+    {
+        table=game;
+        var args=Environment.GetCommandLineArgs();
+        int Resolution(string arg,int fallback){
+            int i=Array.IndexOf(args,arg);
+            return i>=0 && i+1<args.Length && int.TryParse(args[i+1],out var n)?Math.Clamp(n,480,4096):fallback;
+        }
+        int width=Resolution("-screen-width",Screen.width), height=Resolution("-screen-height",Screen.height);
+        scene=new RenderTexture(width,height,24);
+        
+        Debug.Log("SMOKE TARGET "+width+"x"+height);
+        game.view.targetTexture=scene;
+        var canvas=game.desk.root.GetComponent<Canvas>();
+        canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.sortingOrder=1000;
+        canvas.worldCamera=game.view;canvas.planeDistance=game.view.nearClipPlane+.2f;
+    }
+    IEnumerator Shot(string name){
+        yield return new WaitForSecondsRealtime(.5f);
+        Canvas.ForceUpdateCanvases();
+        table.view.Render();
+        var old=RenderTexture.active;
+        RenderTexture.active=scene;
+        var pixels=new Texture2D(scene.width,scene.height,TextureFormat.RGB24,false);
+        pixels.ReadPixels(new Rect(0,0,scene.width,scene.height),0,0);pixels.Apply();
+        File.WriteAllBytes(Path.Combine(path,name+".png"),pixels.EncodeToPNG());
+        RenderTexture.active=old;Destroy(pixels);
+    }
+    IEnumerator Point(Vector2 point,bool held){
+        if(Keyboard.current==null)InputSystem.AddDevice<Keyboard>();
+        var mouse=Mouse.current??InputSystem.AddDevice<Mouse>();
+        InputSystem.QueueStateEvent(mouse,new MouseState{position=point}.WithButton(MouseButton.Left,held));
+        yield return null;
+        yield return null;
+    }
+    Vector2 Center(Component c)
+    {
+        var r=(RectTransform)c.transform;
+        return table.view.WorldToScreenPoint(r.TransformPoint(r.rect.center));
+    }
+    IEnumerator Click(Component c)
+    {
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        var point=Center(c);
+        if(!table.desk.Over(point))Debug.LogError("SMOKE UI MISS "+c.name+" "+point);
+        yield return Point(point,false);
+        yield return Point(point,true);
+        yield return Point(point,false);
+    }
+    void Update()
+    {
+        if(timeout>0 && Time.realtimeSinceStartup>timeout){Debug.LogError("SMOKE TIMEOUT");Application.Quit(3);}
+    }
+    IEnumerator Start()
+    {
+        var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-swadeSmoke");
+        host=args[at+1]=="host";path=Path.GetFullPath(args[at+2]);Directory.CreateDirectory(path);
+        timeout=Time.realtimeSinceStartup+105;
+        Application.logMessageReceived+=Fail;
+        yield return null;
+        var menu=FindAnyObjectByType<MenuController>();
+        foreach(var input in FindObjectsByType<TMP_InputField>()){
+            var field=typeof(MenuController).GetFields(System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).First(f=>f.GetValue(menu) as TMP_InputField==input);
+            input.text=field.Name=="nameInput"?"Тест":field.Name=="portInput"?args[at+3]:"127.0.0.1";
+        }
+        if(host)menu.OnHostClicked();else menu.OnJoinClicked();
+        yield return null;yield return null;
+        var app=FindAnyObjectByType<SessionDataCheck>();
+        var room=app.Room;var ui=app.desk;
+        CaptureTargets(app);
+        Debug.Log("SMOKE GAME "+room.Status+" "+Screen.width+"x"+Screen.height);
+        if(host){
+            room.Submit(new Command("create",key:"Knight",text:"Рыцарь",n:1));
+            var c=room.State.characters[0];
+            ui.input.Place("token","Knight",Vector3.zero,c.id);
+            int i=0;
+            foreach(var model in app.catalog.models.Where(v=>v.kind=="token" && v.key!="Knight")){
+                ui.input.Place("token",model.key,new Vector3(i%4*2-4,0,i/4*4-2));i++;
+            }
+            yield return new WaitForSecondsRealtime(3.3f);
+            yield return Shot("table-"+scene.width);
+            ui.library.Toggle();
+            yield return Click(ui.library.compact.tabs[1]);
+            yield return Shot("dock-"+scene.width);
+            var tile=ui.library.compact.models[0];
+            Vector2 center=new Vector2(scene.width*.67f,scene.height*.51f);
+            var dragStart=Center(tile);
+            yield return Point(dragStart,false);
+            yield return Point(dragStart,true);
+            yield return Point(Vector2.Lerp(dragStart,center,.15f),true);
+            yield return Point(center,true);
+            yield return Point(center,false);
+            yield return null;
+            Debug.Log("SMOKE DROP "+room.State.pieces.Count+" over "+ui.Over(center));
+            if(room.State.pieces.Count!=10)Debug.LogError("SMOKE DROP FAILURE");
+            ui.library.Toggle();
+            var hero=room.State.pieces[0];
+            if(ui.view.Pick(app.view.WorldToScreenPoint(BoardView.At(hero)+Vector3.up*.7f),false)!=hero.id)Debug.LogError("SMOKE PICK FAILURE");
+            Vector2 hitPoint=app.view.WorldToScreenPoint(BoardView.At(hero)+Vector3.up*.7f);
+            yield return Point(hitPoint,true);yield return Point(hitPoint,false);
+            if(ui.input.First?.id!=hero.id)Debug.LogError("SMOKE SELECT FAILURE");
+            yield return Click(ui.openSheet);
+            if(!ui.sheets.sheet.Visible)Debug.LogError("SMOKE OPEN FAILURE");yield return Shot("sheet-"+scene.width);
+            var field=ui.sheets.fields[0].input;
+            yield return Click(field);
+            if(!ui.Typing())Debug.LogError("SMOKE FOCUS FAILURE");
+            field.DeactivateInputField();EventSystem.current.SetSelectedGameObject(null);
+            yield return Click(ui.sheets.attributes[0].up);
+            if(c.Die("Agility")!=6)Debug.LogError("SMOKE STAT FAILURE");
+            yield return Click(ui.sheets.attributes[0].down);
+            yield return Click(ui.sheets.tabs[1]);yield return Shot("skills-"+scene.width);
+            yield return Click(ui.sheets.skills[0].check);
+            if(!ui.sheets.check.Visible)Debug.LogError("SMOKE CHECK FAILURE");
+            yield return Click(ui.sheets.check.close);yield return Click(ui.sheets.sheet.close);
+            ui.input.Select(null);
+            Vector2 At(Vector3 v)=>app.view.WorldToScreenPoint(v);
+            Vector2 start=At(new Vector3(-2,0,-4)),end=At(new Vector3(2,0,-4));
+            yield return Click(ui.tools[4]);
+            yield return Point(start,true);yield return Point(end,true);yield return Point(end,false);
+            var mid=Vector2.Lerp(start,end,.5f);
+            if(ui.view.LineAt(mid)==null)Debug.LogError("SMOKE LINE FAILURE");
+            yield return Shot("drawing-"+scene.width);
+            yield return Click(ui.tools[6]);yield return Point(mid-Vector2.up*34,true);yield return Point(mid+Vector2.up*34,true);yield return Point(mid+Vector2.up*34,false);
+            if(room.State.pieces.Any(p=>p.kind=="line"))Debug.LogError("SMOKE ERASE FAILURE");
+            yield return Click(ui.tools[0]);ui.input.Place("prop","barrel_large",new Vector3(3.23f,0,-1));
+            var prop=room.State.pieces.Last();ui.input.Select(prop.id);yield return Shot("move-"+scene.width);
+            var axes=ui.handles.transform;
+            Vector2 handle=At(axes.TransformPoint(Vector3.up*.69f));
+            yield return Point(handle,true);yield return Point(handle+Vector2.up*53,true);yield return Point(handle+Vector2.up*53,false);
+            yield return Click(ui.spin);yield return Shot("rotate-"+scene.width);
+            Vector2 arc=At(axes.TransformPoint(new Vector3(.707f,0,.707f)));
+            Vector2 to=At(axes.TransformPoint(Vector3.forward));
+            yield return Point(arc,true);yield return Point(to,true);yield return Point(to,false);
+            Debug.Log("SMOKE POSE "+prop.x+" "+prop.elevation+" "+prop.yaw+" "+prop.pitch+" "+prop.roll);
+            if(prop.elevation<=0 || prop.x!=3.23f || Mathf.Abs(Mathf.DeltaAngle(prop.yaw,315))>1)Debug.LogError("SMOKE GIZMO FAILURE");
+            ui.input.Select(hero.id);
+            room.Submit(new Command("give",c.id,"weapon",text:"Меч длинный"));
+            room.Submit(new Command("equip",c.id,c.bag[0].id));
+            room.Submit(new Command("start"));
+            yield return Shot("combat-"+scene.width);
+            if(args.Contains("-solo")){
+                var data=new Campaigns(path);
+                data.Write(room.State,"test");
+                room.Load(data.Read("test"));
+                if(!room.State.pieces.Any(p=>p.kind=="prop" && p.elevation>0 && BoardView.Angles(p).magnitude>1))Debug.LogError("SMOKE LOADED POSE FAILURE");
+                if(room.State.battle.deck.Count!=53 || room.State.characters[0].Weapon.name!="Меч длинный")Debug.LogError("SMOKE LOAD FAILURE");
+                ui.input.Select(room.State.pieces[0].id);yield return null;yield return null;
+                Debug.Log("SMOKE RESTORED "+room.State.battle.deck.Count);
+            }
+            if(!ui.context.gameObject.activeSelf)Debug.LogError("SMOKE CONTEXT FAILURE");
+            ui.input.Select(null);
+            foreach(var animator in FindObjectsByType<Animator>())
+                Debug.Log("SMOKE ANIM "+animator.name+" "+animator.GetCurrentAnimatorStateInfo(0).normalizedTime);
+            if(!args.Contains("-solo")){
+                while(room.State.players.Count!=2)yield return null;
+                room.Submit(new Command("owner",c.id,text:room.State.players[1].id));
+                while(room.State.pieces[0].x!=3.5f)yield return null;
+                Debug.Log("SMOKE HOST MOVE "+room.State.pieces[0].x);
+                room.Submit(new Command("dice",text:"2d6+1"));
+                yield return new WaitForSecondsRealtime(2);
+                if(c.bennies!=3)Debug.LogError("SMOKE ACCESS FAILURE");
+            }
+            while(room.State.pieces.Count<40){
+                int n=room.State.pieces.Count;
+                ui.input.Place("token","Skeleton_Minion",new Vector3(n%8*2-7,0,n/8*2-7));
+            }
+            yield return new WaitForSecondsRealtime(1);
+            float t=Time.realtimeSinceStartup;
+            for(int frame=0;frame<90;frame++){app.view.Render();yield return null;}
+            Debug.Log("SMOKE 40 TOKENS 90 FRAMES ms avg "+(Time.realtimeSinceStartup-t)*1000/90);
+        }else{
+            while(room.State.characters.Count==0 || room.State.characters[0].owner!=room.Self)yield return null;
+            if(!room.State.pieces.Any(p=>p.kind=="prop" && p.elevation>0 && BoardView.Angles(p).magnitude>1))Debug.LogError("SMOKE REMOTE POSE FAILURE");
+            Debug.Log("SMOKE SNAPSHOT "+room.State.pieces.Count+" "+room.State.characters[0].Weapon.name);
+            bool rejected=false;room.Message+=message=>{if(message.Contains("прав"))rejected=true;};
+            room.Submit(new Command("adjust",room.State.characters[0].id,"bennies",10));
+            room.Submit(new Command("move",room.State.pieces[0].id){x=3,z=1});
+            while(!rejected || room.State.pieces[0].x!=3.5f || !room.State.log.Any(e=>e.category=="Кости"))yield return null;
+            Debug.Log("SMOKE CLIENT MOVE + DENIED + DICE "+room.State.log.Last().message);
+            yield return new WaitForSecondsRealtime(.85f);yield return Shot("client-"+scene.width);
+        }
+        Debug.Log("SMOKE DONE errors="+errors);Application.Quit(errors==0?0:2);
+    }
+}
+#endif
