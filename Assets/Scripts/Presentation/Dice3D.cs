@@ -1,185 +1,171 @@
 using System.Collections.Generic;
-using UnityEngine;
 using Swade;
+using UnityEngine;
 
-/// <summary>3D-кубики (модели PolyhedralDice, CC0) на экране поверх сцены: кувыркаются и останавливаются гранью с выпавшим числом к камере.
-/// Меши загружаются из Resources/Models/Dice/Dxx.bytes (формат собственный, без сторонних пакетов).</summary>
+// Компонент уже есть на GameSystems. Все ссылки назначаются в сцене Game.
 public class Dice3D : MonoBehaviour
 {
+    [Header("Готовые префабы")]
+    [SerializeField] private DicePhysics d4;
+    [SerializeField] private DicePhysics d6;
+    [SerializeField] private DicePhysics d8;
+    [SerializeField] private DicePhysics d10;
+    [SerializeField] private DicePhysics percentile;
+    [SerializeField] private DicePhysics d12;
+    [SerializeField] private DicePhysics d20;
 
-    const float Dist = .68f, Life = 3.8f;
-    Camera main, dcam;
-    Dictionary<int, Mesh> meshes = new Dictionary<int, Mesh>();
-    Material mBody, mNum, mWildBody, mWildNum;
-    class Die
-    {
-        public GameObject go; public Vector3 n, up, off, spin; public Quaternion rot0; public float sx, sy, scale, delay;
-    }
-    List<Die> dice = new List<Die>(); float t0;
+    [Header("Лоток")]
+    [Tooltip("Места для показа результатов. Первое место слева сверху.")]
+    [SerializeField] private Transform[] places;
+    [SerializeField, Min(.5f)] private float dropHeight = 1.4f;
+    [SerializeField, Min(1)] private float timeout = 4;
+    [SerializeField] private AudioSource throwSource;
+    [SerializeField] private AudioClip throwSound;
 
-    Shader lit;
-    Material Mk(Color c, Texture tex, float metal, float gloss)
-    {
-        var m = new Material(lit);
-        m.color = c;
-        m.SetFloat("_Metallic", metal);
-        m.SetFloat("_Glossiness", gloss);
-        m.SetFloat("_Smoothness", gloss);
-        if (tex != null)
-            m.mainTexture = tex;
-        return m;
-    }
+    private readonly List<DicePhysics> dice = new List<DicePhysics>();
+    private readonly List<DicePhysics> previewPrefabs = new List<DicePhysics>();
+    private bool previewing;
+    private bool rolling;
+    private float started;
 
-    public void Init(Camera cam, Shader shader)
+    // Выбранные кости показываем сразу, но результат ещё не определяем.
+    public void Preview(List<int> selection)
     {
-        main = dcam = cam;
-        lit = shader;
-        var tb = Resources.Load<Texture2D>("Models/Dice/dice_body");
-        var tg = Resources.Load<Texture2D>("Models/Dice/dice_gold");
-        mBody = Mk(Color.white, tb, 0.25f, 0.55f);
-        mNum = Mk(Color.white, tg, 0.85f, 0.6f);
-        mWildBody = Mk(new Color(0.95f, 0.76f, 0.25f), null, 0.7f, 0.65f);
-        mWildNum = Mk(new Color(0.07f, 0.05f, 0.05f), null, 0.3f, 0.5f);
+        var prefabs = new List<DicePhysics>();
+        foreach (int sides in selection) AddPrefabs(prefabs, sides);
+        Prepare(prefabs);
     }
 
-    Mesh GetMesh(int sides)
+    public void Roll(List<Face> faces)
     {
-        Mesh m;
-        if (meshes.TryGetValue(sides, out m))
-            return m;
-        var ta = Resources.Load<TextAsset>("Models/Dice/D" + sides);
-        if (ta == null)
+        var prefabs = new List<DicePhysics>();
+        foreach (Face face in faces)
         {
-            meshes[sides] = null;
-            return null;
+            if (!TableDice.Supported(face.sides) || face.value < 1 || face.value > face.sides)
+            {
+                Clear();
+                return;
+            }
+            AddPrefabs(prefabs, face.sides);
         }
-        using (var br = new System.IO.BinaryReader(new System.IO.MemoryStream(ta.bytes)))
+
+        // Если нужные кости уже висят над лотком, используем те же экземпляры.
+        if (!Prepare(prefabs)) return;
+        int index = 0;
+        foreach (Face face in faces)
         {
-            int nv = br.ReadInt32(), nb = br.ReadInt32(), ng = br.ReadInt32();
-            var v = new Vector3[nv];
-            var n = new Vector3[nv];
-            var uv = new Vector2[nv];
-            for (int i = 0; i < nv; i++)
-                v[i] = new Vector3(br.ReadSingle(), br.ReadSingle(), br.ReadSingle());
-            for (int i = 0; i < nv; i++)
-                n[i] = new Vector3(br.ReadSingle(), br.ReadSingle(), br.ReadSingle());
-            for (int i = 0; i < nv; i++)
-                uv[i] = new Vector2(br.ReadSingle(), br.ReadSingle());
-            var bi = new int[nb];
-            var gi = new int[ng];
-            for (int i = 0; i < nb; i++)
-                bi[i] = br.ReadUInt16();
-            for (int i = 0; i < ng; i++)
-                gi[i] = br.ReadUInt16();
-            m = new Mesh();
-            m.name = "D" + sides;
-            m.vertices = v;
-            m.normals = n;
-            m.uv = uv;
-            m.subMeshCount = 2;
-            m.SetTriangles(bi, 0);
-            m.SetTriangles(gi, 1);
-            m.RecalculateBounds();
-            m.RecalculateTangents();
+            if (face.sides == 100)
+            {
+                dice[index].Throw(places[index].position, 10, TableDice.Tens(face.value));
+                index++;
+                dice[index].Throw(places[index].position, 10, TableDice.Ones(face.value));
+                index++;
+            }
+            else
+            {
+                dice[index].Throw(places[index].position, face.sides, face.value);
+                index++;
+            }
         }
-        meshes[sides] = m;
-        return m;
+
+        previewing = false;
+        previewPrefabs.Clear();
+        if (throwSource && throwSound) throwSource.PlayOneShot(throwSound);
+        started = Time.time;
+        rolling = true;
+    }
+
+    private void AddPrefabs(List<DicePhysics> prefabs, int sides)
+    {
+        if (sides == 100)
+        {
+            prefabs.Add(percentile);
+            prefabs.Add(d10);
+        }
+        else prefabs.Add(PrefabFor(sides));
+    }
+
+    // Оставляем уже выбранные кости, добавляем новые и удаляем лишние.
+    private bool Prepare(List<DicePhysics> prefabs)
+    {
+        if (prefabs.Count == 0 || places == null || places.Length < prefabs.Count)
+        {
+            Clear();
+            return false;
+        }
+        for (int i = 0; i < prefabs.Count; i++)
+        {
+            if (!places[i] || !prefabs[i] || !prefabs[i].Ready())
+            {
+                Clear();
+                Debug.LogWarning("Проверьте точки и префабы в GameSystems → Dice3D.", this);
+                return false;
+            }
+        }
+
+        if (!previewing) Clear();
+        int keep = 0;
+        while (keep < dice.Count && keep < prefabs.Count &&
+               previewPrefabs[keep] == prefabs[keep]) keep++;
+
+        for (int i = dice.Count - 1; i >= keep; i--)
+        {
+            dice[i].gameObject.SetActive(false);
+            Destroy(dice[i].gameObject);
+            dice.RemoveAt(i);
+            previewPrefabs.RemoveAt(i);
+        }
+        for (int i = keep; i < prefabs.Count; i++)
+        {
+            Vector3 start = places[i].position + Vector3.up * dropHeight;
+            DicePhysics die = Instantiate(prefabs[i], start, Random.rotation);
+            die.Hold();
+            dice.Add(die);
+            previewPrefabs.Add(prefabs[i]);
+        }
+        previewing = true;
+        return true;
+    }
+
+    private DicePhysics PrefabFor(int sides)
+    {
+        switch (sides)
+        {
+            case 4: return d4;
+            case 6: return d6;
+            case 8: return d8;
+            case 10: return d10;
+            case 12: return d12;
+            case 20: return d20;
+            default: return null;
+        }
+    }
+
+    private void Update()
+    {
+        if (!rolling) return;
+        float elapsed = Time.time - started;
+        if (elapsed < timeout)
+        {
+            foreach (DicePhysics die in dice)
+                if (!die.Stopped) return;
+        }
+
+        foreach (DicePhysics die in dice) die.ShowResult();
+        rolling = false;
     }
 
     public void Clear()
     {
-        foreach (var d in dice)
-            if (d.go != null)
-                Destroy(d.go);
+        rolling = false;
+        foreach (DicePhysics die in dice)
+        {
+            if (!die) continue;
+            die.gameObject.SetActive(false);
+            Destroy(die.gameObject);
+        }
         dice.Clear();
-    }
-
-    /// <summary>pos - центры кубиков в "виртуальных" координатах интерфейса (высота vh), px - желаемый размер кубика, scr - масштаб интерфейса.</summary>
-    public void Show(List<Face> r, List<Vector2> pos, float px, float vh, float scr)
-    {
-        Clear();
-        if (r == null || pos == null)
-            return;
-        t0 = Time.realtimeSinceStartup;
-        float vpxPerUnit = vh / (2f * Dist * Mathf.Tan(dcam.fieldOfView * 0.5f * Mathf.Deg2Rad));
-        float scale = (px / vpxPerUnit) / 0.74f;
-        int n = Mathf.Min(r.Count, pos.Count);
-        for (int i = 0; i < n; i++)
-        {
-            int s = r[i].sides;
-            var mesh = GetMesh(s);
-            var nrm = DiceData.Normals(s);
-            var ups = DiceData.Ups(s);
-            if (mesh == null || nrm == null)
-                continue;
-            int v = Mathf.Clamp(r[i].value, 1, s);
-            var go = new GameObject("die" + s);
-            go.transform.SetParent(transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var mr = go.AddComponent<MeshRenderer>();
-            bool wild = r[i].wild;
-            mr.sharedMaterials = wild ? new[] { mWildBody, mWildNum } : new[] { mBody, mNum };
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = false;
-            var d = new Die { go = go, n = nrm[v - 1], up = ups[v - 1], sx = pos[i].x * scr, sy = Screen.height - pos[i].y * scr, scale = scale, delay = i * 0.06f };
-            d.rot0 = Random.rotation;
-            d.spin = new Vector3(Random.Range(360f, 900f) * (Random.value < .5f ? -1 : 1), Random.Range(360f, 900f) * (Random.value < .5f ? -1 : 1), Random.Range(180f, 540f));
-            d.off = new Vector2(Random.Range(-3.2f, -1.6f), Random.Range(1.2f, 2.4f));
-            go.SetActive(false);
-            dice.Add(d);
-        }
-    }
-
-    void OnDestroy()
-    {
-        foreach (var m in meshes.Values)
-            if (m)
-                Destroy(m);
-        Destroy(mBody);
-        Destroy(mNum);
-        Destroy(mWildBody);
-        Destroy(mWildNum);
-    }
-    public void Roll(List<Face> faces)
-    {
-        var pos = new List<Vector2>();
-        int count = Mathf.Min(faces.Count, 10);
-        float px = Screen.height * .057f;
-        for (int i = 0; i < count; i++)
-            pos.Add(new Vector2(Screen.width * .5f + (i - (count - 1) * .5f) * px * 1.42f, Screen.height * .69f));
-        Show(faces, pos, px, Screen.height, 1);
-    }
-    void LateUpdate()
-    {
-        if (dice.Count == 0)
-            return;
-        float t = Time.realtimeSinceStartup - t0;
-        if (t > Life)
-        {
-            Clear();
-            return;
-        }
-        var ct = dcam.transform;
-        foreach (var d in dice)
-        {
-            if (d.go == null)
-                continue;
-            if (t < d.delay)
-            {
-                d.go.SetActive(false);
-                continue;
-            }
-            d.go.SetActive(true);
-            float u = Mathf.Clamp01((t - d.delay) / 1.2f), e = 1f - (1f - u) * (1f - u);
-            Vector3 anchor = dcam.ScreenToWorldPoint(new Vector3(d.sx, d.sy, Dist));
-            Vector3 p = Vector3.Lerp(anchor + ct.right * d.off.x * .1f + ct.up * d.off.y * .1f, anchor, e);
-            p += ct.up * Mathf.Abs(Mathf.Sin(u * Mathf.PI * 2.2f)) * 0.055f * (1f - u);
-            Quaternion fin = Quaternion.LookRotation(-ct.forward, ct.up) * Quaternion.Inverse(Quaternion.LookRotation(d.n, d.up));
-            Quaternion spin = d.rot0 * Quaternion.Euler(d.spin * e);
-            d.go.transform.position = p;
-            d.go.transform.rotation = Quaternion.Slerp(spin, fin, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, u)));
-            float shrink = t > Life - 0.5f ? Mathf.Max(0.01f, (Life - t) / 0.5f) : 1f;
-            d.go.transform.localScale = Vector3.one * d.scale * shrink;
-        }
+        previewPrefabs.Clear();
+        previewing = false;
     }
 }

@@ -16,16 +16,15 @@ namespace Swade
         private readonly MapView map;
         private Figure figure;
         private LineRenderer ring;
-        private LineRenderer path;
         private Vector3 destination;
-        private bool running;
-        private bool freeToken;
         private bool selected;
+        private bool unnamed;
 
         internal PieceView(GameObject instance, Piece piece, TMP_Text nameLabel)
         {
             Asset = piece.asset;
             root = instance.transform;
+            previous = root.position;
             label = nameLabel;
             labelColor = label.color;
             plate = (RectTransform)label.transform.parent;
@@ -37,16 +36,14 @@ namespace Swade
             }
         }
 
-        internal void BindCharacter(LineRenderer indicator, LineRenderer trail)
+        internal void BindToken(LineRenderer indicator)
         {
             figure = new Figure(root.gameObject, Asset);
             ring = indicator;
-            path = trail;
             ring.enabled = false;
-            path.enabled = false;
         }
 
-        internal void Apply(Piece piece, Character character, TextureCache textures)
+        internal void Apply(Piece piece, TextureCache textures)
         {
             destination = BoardView.At(piece);
             root.rotation = Quaternion.Euler(BoardView.Angles(piece));
@@ -54,26 +51,12 @@ namespace Swade
             root.localScale = Vector3.one * piece.size;
             if (map != null) map.Apply(piece, textures.Get(piece.asset));
             if (stroke) UpdateStroke(piece, Vector3.zero);
-            if (path) UpdatePath(character);
 
-            running = character != null && character.running;
-            figure?.Dress(character);
-            freeToken = figure != null && character == null;
+            figure?.Dress(piece.gear);
             label.text = piece.hidden ? "Скрыто • " : "";
             if (piece.kind == "note") label.text += piece.text;
-            if (character != null) label.text += character.name + " " + character.Status;
-            if (freeToken && selected) label.text = Asset.Replace('_', ' ');
-        }
-
-        private void UpdatePath(Character character)
-        {
-            path.positionCount = character == null ? 0 : character.track.Count / 2;
-            for (int index = 0; index < path.positionCount; index++)
-            {
-                int coordinate = 2 * index;
-                path.SetPosition(index, new Vector3(character.track[coordinate], .076f, character.track[coordinate + 1]));
-            }
-            path.enabled = selected && path.positionCount > 1;
+            unnamed = figure != null && string.IsNullOrEmpty(piece.text);
+            if (figure != null && (!unnamed || selected)) label.text += piece.Name.Replace('_', ' ');
         }
 
         private void UpdateStroke(Piece piece, Vector3 offset)
@@ -95,28 +78,26 @@ namespace Swade
             if (stroke) UpdateStroke(piece, offset);
         }
 
-        internal void Tick(float walkSpeed, float runSpeed)
+        private Vector3 previous;
+        internal void Tick(float speed)
         {
-            bool moving = (root.position - destination).sqrMagnitude > .0001f;
-            if (moving)
-            {
-                float speed = running ? runSpeed : walkSpeed;
-                root.position = Vector3.MoveTowards(root.position, destination, speed * Time.deltaTime);
-            }
-            figure?.Tick(moving, running);
+            if (figure == null) return;
+            root.position = Vector3.MoveTowards(root.position, destination, speed * Time.deltaTime);
+            if (root.position != previous) lastMove = Time.time;
+            previous = root.position;
+            figure.Tick(Time.time - lastMove < .14f);
         }
-
-        internal void Play(string clip) => figure?.Play(clip);
+        private float lastMove = -1;
+        internal void Attack() => figure?.Attack();
 
         internal void SetSelected(bool active, Color textHighlight, Color strokeHighlight)
         {
             if (selected == active) return;
             selected = active;
+            if (unnamed) label.text = active ? Asset.Replace('_', ' ') : "";
             if (ring) ring.enabled = active;
-            if (path) path.enabled = active && path.positionCount > 1;
             if (stroke) stroke.startColor = stroke.endColor = active ? strokeHighlight : strokeColor;
             label.color = active ? textHighlight : labelColor;
-            if (freeToken) label.text = active ? Asset.Replace('_', ' ') : "";
         }
 
         internal void PositionLabel(BoardView board, float height)

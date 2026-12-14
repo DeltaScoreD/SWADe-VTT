@@ -11,6 +11,9 @@ public class SessionDataCheck : MonoBehaviour
     [SerializeField, FormerlySerializedAs("desk")] private Desk interfaceController;
     [SerializeField, FormerlySerializedAs("navigation")] private FlyCamera cameraController;
 
+    [SerializeField, Range(.5f, 2f), Tooltip("Размер клетки нового стола в единицах Unity")]
+    private float cellSize = 1;
+
     public Camera view => mainCamera;
     public ModelCatalog catalog => modelCatalog;
     public Desk desk => interfaceController;
@@ -35,6 +38,7 @@ public class SessionDataCheck : MonoBehaviour
             PlayerPrefs.SetString("swade.identity", secret);
             PlayerPrefs.Save();
         }
+        Room.State.board.cellSize = cellSize;
         Room.Start(SessionData.IsHost, SessionData.PlayerName, SessionData.Ip, SessionData.Port, secret);
         desk.Connect(this);
     }

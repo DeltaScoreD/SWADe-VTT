@@ -38,7 +38,7 @@ namespace Swade.Tests
             {
                 "SessionDataCheck", "FlyCamera", "BoardPicker", "BoardView", "BoardAppearance", "GridController",
                 "TokenSpawner", "TextureCache", "BoardInput", "TokenSelection", "TokenMovement", "TokenRotation",
-                "TargetSelection", "RulerTool", "DrawingTool", "EraserTool", "ToolController",
+                "RulerTool", "DrawingTool", "EraserTool", "ToolController",
                 "ContextMenuController", "TransformHandles"
             };
             var behaviours = roots.SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true)).ToArray();
@@ -71,8 +71,10 @@ namespace Swade.Tests
                 Assert.IsNotNull(canvas.GetComponent<Canvas>());
                 Assert.IsNotNull(canvas.GetComponent("GraphicRaycaster"));
                 Assert.IsNotNull(roots.Single(go => go.name == "EventSystem").GetComponent("InputSystemUIInputModule"));
-                foreach (string node in new[] { "Toolbar/erase", "Selection", "Asset Dock", "Drawing", "Windows/CharacterSheet/Body/Tabs", "Windows/Inventory", "Windows/Properties" })
+                foreach (string node in new[] { "Toolbar/erase", "Selection", "Asset Dock", "Drawing", "Selection/Имя", "Windows/Initiative", "Windows/Properties" })
                     Assert.IsNotNull(canvas.transform.Find(node), node);
+                foreach(string node in new[]{"Windows/CharacterSheet","Windows/Inventory","Windows/Action","Resolve damage","Initiative Strip/Cards/Preview"})
+                    Assert.IsNull(canvas.transform.Find(node), node);
                 var tools = roots.Single(go => go.name == "Tools").transform.Find("Transform Handles");
                 Assert.IsNotNull(tools);
                 CheckBoardReferences(roots);

@@ -12,29 +12,26 @@ namespace Swade
         [SerializeField, Min(0)] private float handlesGap = 182;
 
         private Piece First => selection.First;
-        private Character SelectedCharacter => interfaceController.S.Hero(First?.sheet);
 
         internal void Refresh(bool visible)
         {
             Piece piece = First;
-            Character character = SelectedCharacter;
+            bool token = piece?.kind == "token";
             bool host = interfaceController.room.Host;
-            bool show = visible && piece != null && (host || character != null);
+            bool show = visible && piece != null && (host || selection.CanEdit(piece));
             gameObject.SetActive(show);
             if (!show) return;
 
             bool editable = selection.CanEdit(piece);
             bool spatial = piece.kind == "map" || piece.kind == "prop";
             bool handles = editable && spatial && selection.Ids.Count == 1;
-            interfaceController.openSheet.Show(character != null);
+            interfaceController.renameToken.Show(editable && token);
             interfaceController.translate.Show(handles);
             interfaceController.spin.Show(handles);
             interfaceController.deletePiece.Show(editable);
             interfaceController.rotate.Show(editable && !spatial && piece.kind != "note");
-            interfaceController.roll.Show(editable && character != null);
-            interfaceController.attack.Show(editable && character != null);
-            interfaceController.states.Show(editable && character != null);
-            interfaceController.bindSheet.Show(host && editable && character == null && piece.kind == "token");
+            interfaceController.attack.Show(editable && token);
+            interfaceController.gear.Show(editable && token);
             interfaceController.details.Show(host || editable);
             Follow();
         }
@@ -48,29 +45,19 @@ namespace Swade
             ((RectTransform)transform).Position(point - Vector2.up * gap);
         }
 
-        public void OpenCharacterSheet()
+        public void RenameToken()
         {
-            if (SelectedCharacter != null) interfaceController.sheets.Open(First.sheet);
+            if (First != null) interfaceController.RenameToken(First);
         }
 
-        public void OpenCheck()
+        public void PlayAttack()
         {
-            if (SelectedCharacter != null) interfaceController.sheets.Check(First.sheet);
+            if (First != null) interfaceController.room.Submit(new Command("animate", First.id));
         }
 
-        public void ChooseAttackTarget()
+        public void ToggleGear()
         {
-            if (SelectedCharacter != null) interfaceController.input.Target(SelectedCharacter, "attack");
-        }
-
-        public void OpenStates()
-        {
-            if (SelectedCharacter != null) interfaceController.sheets.States(First.sheet);
-        }
-
-        public void CreateCharacter()
-        {
-            if (First != null) interfaceController.library.Create(First.asset, First.id);
+            if (First != null) interfaceController.room.Submit(new Command("gear", First.id));
         }
 
         public void OpenProperties()

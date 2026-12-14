@@ -9,8 +9,8 @@ namespace Swade
         public Desk ui;
         public Windows field, display, objects, details, cam;
         public TMP_Text width, height, light, surface, grid, snap, speed, names, dice;
-        public TMP_Text coordinates, size, opacity, layer, visibility, lockLabel, actions, objectName;
-        public RectTransform mapControls, gmTools, scaling, characterTools;
+        public TMP_Text coordinates, size, opacity, layer, visibility, lockLabel, objectName;
+        public RectTransform mapControls, gmTools, scaling;
         public Button hide, copy, remove, rotate;
         public RowList list;
         string id;
@@ -68,9 +68,10 @@ namespace Swade
         public void ShowDice()
         {
             ui.view.ShowDice = !ui.view.ShowDice;
+            if (!ui.view.ShowDice) ui.view.ClearDice();
             Display();
         }
-        string Title(Piece p) => S.Hero(p.sheet)?.name ?? (p.kind switch
+        string Title(Piece p) => p.kind == "token" ? p.Name : (p.kind switch
         {
             "map" => PlayerPrefs.GetString("map." + p.asset, "Карта"),
             "line" => "Линия",
@@ -109,8 +110,7 @@ namespace Swade
                 details.Hide();
                 return;
             }
-            var c = S.Hero(p.sheet);
-            bool gm = ui.room.Host, edit = !p.locked && (gm || c?.Can(ui.room.Self) == true);
+            bool gm = ui.room.Host, edit = Table.CanEdit(p, ui.room.Self, gm);
             objectName.text = Title(p);
             coordinates.text = $"X {p.x:0.#}    Y {p.elevation:0.#}    Z {p.z:0.#}   /   {p.pitch:0}°  {p.yaw:0}°  {p.roll:0}°";
             gmTools.Show(gm);
@@ -125,9 +125,6 @@ namespace Swade
             size.text = p.size.ToString("0.##");
             opacity.text = p.alpha.ToString("P0");
             layer.text = p.layer.ToString();
-            characterTools.Show(edit && c != null);
-            if (c != null)
-                actions.text = c.used + " / " + c.actions + "    ·    " + c.moved.ToString("0.#") + " из " + c.Pace + " кл.";
         }
         public void Edit(string key)
         {
@@ -152,21 +149,6 @@ namespace Swade
                 ui.room.Submit(new Command("object", id, key, dir * n));
                 return;
             }
-            var c = S.Hero(p.sheet);
-            if (c == null)
-                return;
-            if (key == "test" || key == "heal")
-            {
-                details.Hide();
-                ui.input.Target(c, key);
-                return;
-            }
-            if (key == "bag")
-            {
-                ui.sheets.Inventory(c.id);
-                return;
-            }
-            ui.room.Submit(new Command(key, c.id, n: key == "actions" ? c.actions + dir : 0));
         }
     }
 }

@@ -17,8 +17,8 @@ namespace Swade
             Plane plane = new Plane(Vector3.up, Vector3.zero);
             bool hit = plane.Raycast(ray, out float distance);
             position = ray.GetPoint(distance);
-            return hit && Mathf.Abs(position.x) <= State.board.width * .5f
-                       && Mathf.Abs(position.z) <= State.board.height * .5f;
+            return hit && Mathf.Abs(position.x) <= State.board.Width * .5f
+                       && Mathf.Abs(position.z) <= State.board.Depth * .5f;
         }
 
         internal string Pick(Vector2 screen, bool edit)

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,7 +16,6 @@ namespace Swade
         public CanvasGroup hud;
         public GraphicRaycaster raycaster;
         public Library library;
-        public Sheets sheets;
         public Activity activity;
         public SettingsPanel settings;
         [Header("Инструменты и выбор")]
@@ -25,7 +23,7 @@ namespace Swade
         public RectTransform context, drawOptions;
         public Button translate, spin, deletePiece;
         public Button[] tools;
-        public Button openSheet, rotate, roll, attack, states, bindSheet, details;
+        public Button renameToken, gear, rotate, attack, details;
         public TMP_Text foldIcon, connection, tooltip, hint, toast;
         public Image connectionDot;
         public Color online, offline;
@@ -46,7 +44,7 @@ namespace Swade
         [NonSerialized] public FlyCamera camera;
         public Room room => setup.Room;
         public World S => room.State;
-        public Character Selected => S.Hero(input.First?.sheet);
+        string editingToken;
         float hide;
         Vector3 notePosition;
         Action confirmed;
@@ -71,7 +69,6 @@ namespace Swade
         public void Connect(SessionDataCheck game)
         {
             setup = game;
-            view.Initialize();
             camera = setup.navigation;
             hostOnly.Show(room.Host);
             hostControls.Show(room.Host);
@@ -118,25 +115,20 @@ namespace Swade
                 input.ResetTools();
             }
             view.Apply(S, d);
-            if (d.reset || d.characters.Count + d.pieces.Count + d.removed.Count > 0)
+            if (d.reset || d.pieces.Count + d.removed.Count > 0)
             {
                 input.Refresh();
                 settings.RefreshObject();
-                sheets.Refresh(d);
-                if (d.reset || d.characters.Count + d.removed.Count > 0)
-                    library.Refresh();
+                library.Refresh();
             }
-            if (people.Visible)
-                RefreshPlayers();
-            if (d.players?.Count > 0)
-                sheets.Refresh(d);
+            if (people.Visible) RefreshPlayers();
             if (d.reset || !string.IsNullOrEmpty(d.board))
                 settings.RefreshBoard();
             if (session.Visible)
                 RefreshSession();
             activity.Refresh(d);
             if (!d.reset && d.log.Count > 0)
-                Toast(d.log.Last().message);
+                Toast(d.log[d.log.Count - 1].message);
         }
         public void Tick()
         {
@@ -189,8 +181,16 @@ namespace Swade
         public void Details(string id) => settings.Object(id);
         public void Note(Vector3 p)
         {
+            editingToken = null;
             notePosition = p;
             noteText.Value("", true);
+            note.Show();
+            noteText.ActivateInputField();
+        }
+        public void RenameToken(Piece piece)
+        {
+            editingToken = piece.id;
+            noteText.Value(piece.Name, true);
             note.Show();
             noteText.ActivateInputField();
         }
@@ -201,7 +201,8 @@ namespace Swade
                 Toast("Введите текст");
                 return;
             }
-            input.Place("note", noteText.text, notePosition);
+            if (editingToken == null) input.Place("note", noteText.text, notePosition);
+            else room.Submit(new Command("rename", editingToken, text: noteText.text));
             note.Hide();
         }
         public void Session()
@@ -213,13 +214,13 @@ namespace Swade
         void RefreshSession()
         {
             sessionState.text = room.Status + "  ·  " + S.players.Count + " за столом";
-            battleText.text = S.battle.Current == null ? "Начать бой" : "Порядок ходов";
+            battleText.text = S.battle.Current == null ? "Раздать карты" : "Порядок ходов";
         }
         public void Rename() => room.Submit(new Command("board", key: "title", text: campaign.text.Trim()));
         public void Battle()
         {
             if (S.battle.Current == null)
-                room.Submit(new Command("start"));
+                room.Submit(new Command("start") { ids = input.SelectedIds() });
             else
                 activity.Order();
             if (S.battle.Current != null)
@@ -235,10 +236,14 @@ namespace Swade
             participants.Begin();
             foreach (var player in S.players)
             {
-                var id = player.id;
-                participants.Add(player.name + "   ·   " + (player.host ? "Ведущий" : "Игрок") + "   /   " + id.Substring(0, 5));
-                foreach (var c in S.characters.Where(c => c.owner == id))
-                    participants.Add(c.name, "Лист", () => sheets.Open(c.id));
+                var piece = input.First;
+                string label = player.name + (player.host ? " · ведущий" : " · игрок") + " / " + player.id.Substring(0, 5);
+                if (room.Host && piece?.kind == "token")
+                {
+                    if (piece.owner == player.id) label += " · " + piece.Name;
+                    participants.Add(label, "Назначить", () => room.Submit(new Command("owner", piece.id, text: player.id)));
+                }
+                else participants.Add(label);
             }
             participants.End();
         }
@@ -256,7 +261,7 @@ namespace Swade
         {
             string name = slot.text.Trim();
             void Write() => Safe(() => { room.files.Write(S, name); Saves(); library.Refresh(); Toast("Сохранено • " + name); });
-            if (room.files.List().Contains(name, StringComparer.OrdinalIgnoreCase))
+            if (Array.Exists(room.files.List(), file => string.Equals(file, name, StringComparison.OrdinalIgnoreCase)))
                 Confirm("Заменить «" + name + "»?", Write);
             else
                 Write();

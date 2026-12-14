@@ -1,4 +1,4 @@
-using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -10,22 +10,70 @@ namespace Swade
         public Desk ui;
         public Windows tray, journal, initiative;
         public TMP_InputField expression, chat;
-        public TMP_Text result, round, acting, pendingLabel;
-        public RectTransform strip, pending, roundDetails;
-        public RawImage[] cards;
-        public Button next, accept, soak, privateNote;
+        public TMP_Text result, round, acting;
+        public RectTransform strip, roundDetails;
+        public Button next, privateNote;
         public Button[] filters;
+        [Header("Необязательная карточка в Canvas")]
+        public TMP_Text cardRank, cardSuit;
         public GameObject gmControls;
         public RowList entries, slots;
         string filter = "";
         Battle B => ui.S.battle;
         public void OpenTray() => tray.Show();
+        private readonly List<int> selectedDice = new List<int>();
+
+        // Это имя уже назначено шести кнопкам в Game. Щелчок добавляет кость в набор.
         public void ThrowDie(int sides)
         {
-            expression.Value("d" + sides, true);
-            Roll(false);
+            if (!TableDice.Supported(sides)) return;
+            int count = TableDice.Space(sides);
+            foreach (int die in selectedDice) count += TableDice.Space(die);
+            if (count > TableDice.Capacity)
+            {
+                ui.Toast("Лоток вмещает 8 костей. D100 занимает два места.");
+                return;
+            }
+            selectedDice.Add(sides);
+            DisplaySelection();
         }
-        public void Roll(bool explode) => ui.room.Submit(new Command("dice", ui.input.First?.sheet ?? "", text: expression.text, n: explode ? 1 : 0));
+
+        public void RemoveDie(int sides)
+        {
+            selectedDice.Remove(sides);
+            DisplaySelection();
+        }
+
+        public void ClearDice()
+        {
+            selectedDice.Clear();
+            DisplaySelection();
+            result.text = "";
+            ui.view.ClearDice();
+        }
+
+        private void DisplaySelection()
+        {
+            if (selectedDice.Count == 0) expression.Value("", true);
+            else expression.Value(SelectionText(), true);
+            ui.view.PreviewDice(selectedDice);
+        }
+
+        private string SelectionText()
+        {
+            return "d" + string.Join(" + d", selectedDice);
+        }
+
+        public void RollSelected()
+        {
+            if (selectedDice.Count == 0)
+            {
+                ui.Toast("Сначала выберите кости");
+                return;
+            }
+            ui.room.Submit(new Command("tray") { diceSides = selectedDice.ToArray() });
+        }
+
         public void Journal()
         {
             journal.Show();
@@ -35,13 +83,15 @@ namespace Swade
         public void Filter(string value)
         {
             filter = value;
-            int idx = System.Array.IndexOf(new[] { "", "Стол", "Кости", "Бой", "Ход" }, filter);
+            int idx = System.Array.IndexOf(new[] { "", "Стол", "Кости", "Ход" }, filter);
             for (int i = 0; i < filters.Length; i++)
                 filters[i].Mark(i == idx);
             entries.Begin();
-            foreach (var e in Enumerable.Reverse(ui.S.log).Where(e => filter == "" || filter == e.category))
+            for (int i = ui.S.log.Count - 1; i >= 0; i--)
             {
-                entries.Add((e.secret ? "Личное" : e.category) + "   /   " + e.message);
+                var e = ui.S.log[i];
+                if (filter == "" || filter == e.category)
+                    entries.Add((e.secret ? "Личное" : e.category) + "   /   " + e.message);
             }
             entries.End();
         }
@@ -60,8 +110,13 @@ namespace Swade
         }
         public void Turn(string op) => ui.room.Submit(new Command(op));
         public void Fold() => roundDetails.Show(!roundDetails.gameObject.activeSelf);
-        public void Resolve(string op) => ui.room.Submit(new Command(op, ui.S.damage.target));
-        Texture Card(Slot slot) => Resources.Load<Texture2D>("Cards/" + Initiative.Image(slot.card).ToString("00"));
+        // На тёмной панели чёрные масти выводятся светлым текстом.
+        string CardText(int card)
+        {
+            string label = Initiative.Label(card);
+            return Initiative.Red(card) ? "<color=#FF7878>" + label + "</color>" : label;
+        }
+
         void RefreshOrder()
         {
             slots.Begin();
@@ -69,10 +124,9 @@ namespace Swade
             {
                 int index = i;
                 var slot = B.slots[i];
-                var text = string.Join(", ", slot.members.Select(id => ui.S.Hero(id)?.name));
-                var row = slots.Add((i == B.turn ? "Ход   •   " : "") + Initiative.Label(slot.card) + "   " + text, "Ход", ui.room.Host && i != B.turn ? () => ui.room.Submit(new Command("turn", n: index)) : null);
-                row.preview.Show(true);
-                row.preview.texture = Card(slot);
+                string label = CardText(slot.card) + "   " + ui.S.Piece(slot.pieceId).Name;
+                if (i == B.turn) label = "Ход   •   " + label;
+                slots.Add(label, "Ход", ui.room.Host && i != B.turn ? () => ui.room.Submit(new Command("turn", n: index)) : null);
             }
             slots.End();
         }
@@ -86,37 +140,26 @@ namespace Swade
                 if (roll != null)
                     result.text = roll.message;
             }
-            if (d.reset || !string.IsNullOrEmpty(d.battle) || d.characters.Count > 0)
+            if (!d.reset && string.IsNullOrEmpty(d.battle) && d.pieces.Count == 0) return;
+            strip.Show(B.Current != null);
+            if (B.Current == null)
             {
-                strip.Show(B.Current != null);
-                if (B.Current == null)
-                    initiative.Hide();
-                else
-                {
-                    round.text = "Раунд " + B.round;
-                    acting.text = ui.S.Hero(B.Current.members[0]).name;
-                    next.Show(ui.room.Host || B.Current.members.Any(id => ui.S.Hero(id).Can(ui.room.Self)));
-                    for (int i = 0; i < cards.Length; i++)
-                    {
-                        bool show = B.turn + i < B.slots.Count;
-                        cards[i].Show(show);
-                        if (show)
-                            cards[i].texture = Card(B.slots[B.turn + i]);
-                    }
-                    if (initiative.Visible)
-                        RefreshOrder();
-                }
+                initiative.Hide();
+                return;
             }
-            var p = ui.S.damage;
-            var t = ui.S.Hero(p.target);
-            pending.Show(t != null);
-            if (t != null)
+            var piece = ui.S.Piece(B.Current.pieceId);
+            round.text = "Раунд " + B.round;
+            int card = B.Current.card;
+            if (cardRank && cardSuit)
             {
-                pendingLabel.text = t.name + "   •   ран " + (p.wounds - p.soaked);
-                bool can = ui.room.Host || t.Can(ui.room.Self);
-                accept.Show(can);
-                soak.Show(can && !p.critical && t.bennies > 0);
+                cardRank.text = Initiative.Rank(card);
+                cardSuit.text = Initiative.Suit(card);
+                cardRank.color = cardSuit.color = Initiative.Red(card) ? new Color(.72f,.08f,.12f) : Color.black;
+                acting.text = piece.Name;
             }
+            else acting.text = CardText(card) + "  " + piece.Name;
+            next.Show(ui.room.Host || piece.owner == ui.room.Self);
+            if (initiative.Visible) RefreshOrder();
         }
     }
 }

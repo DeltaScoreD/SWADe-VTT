@@ -11,7 +11,7 @@ namespace Swade
         public Button button;
         public RawImage preview;
         public TMP_Text label;
-        public string kind, key, sheet;
+        public string kind, key, pieceId;
         public void Open() => library.OpenTile(this);
         public void OnBeginDrag(PointerEventData e)
         {

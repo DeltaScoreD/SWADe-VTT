@@ -136,8 +136,8 @@ namespace Swade
                     if (snap)
                         amount = Mathf.Round(amount / distanceStep) * distanceStep;
                     position = origin + direction * amount;
-                    position.x = Mathf.Clamp(position.x, -interfaceController.S.board.width / 2f, interfaceController.S.board.width / 2f);
-                    position.z = Mathf.Clamp(position.z, -interfaceController.S.board.height / 2f, interfaceController.S.board.height / 2f);
+                    position.x = Mathf.Clamp(position.x, -interfaceController.S.board.Width / 2f, interfaceController.S.board.Width / 2f);
+                    position.z = Mathf.Clamp(position.z, -interfaceController.S.board.Depth / 2f, interfaceController.S.board.Depth / 2f);
                     position.y = Mathf.Clamp(position.y, BoardView.Base(piece), 50 + BoardView.Base(piece));
                     interfaceController.Hint("XYZ   " + position.ToString("F2") + "   ·   Ctrl " + distanceStep + "   ·   Esc отмена");
                 }

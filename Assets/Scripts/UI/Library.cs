@@ -16,22 +16,18 @@ namespace Swade
             public RectTransform[] pages;
             public AssetTile[] models, props;
             public TMP_Text empty;
-            public Button create, import, save;
+            public Button import, save;
         }
         public Desk ui;
         public RectTransform dock, ghost;
         public RawImage ghostPreview;
-        public TMP_Text ghostName, previewTitle;
+        public TMP_Text ghostName;
         public Shelf compact, full;
-        public Windows manager, create, import;
-        public TMP_InputField characterName, path;
+        public Windows manager, import;
+        public TMP_InputField path;
         public AssetTile template;
-        public RawImage portrait;
-        public Button next, prev;
-        public GameObject modelChoice;
         public bool Visible => dock.gameObject.activeSelf;
         public int Category { get; private set; } = 1;
-        string bind, model;
         Shelf Active => manager.Visible ? full : compact;
         public void Hide()
         {
@@ -80,21 +76,20 @@ namespace Swade
                 shelf.tabs[i].Mark(i == Category);
                 shelf.pages[i].parent.parent.Show(i == Category);
             }
-            shelf.create.Show(ui.room.Host && Category == 0);
             shelf.import.Show(Category == 2);
             shelf.save.Show(Category == 4);
             var page = shelf.pages[Category];
             if (Category == 0 || Category == 2 || Category == 4)
             {
                 int j = 0;
-                void Add(string title, string kind, string key, Texture texture, string sheet = "")
+                void Add(string title, string kind, string key, Texture texture, string pieceId = "")
                 {
                     var tile = j < page.childCount ? page.GetChild(j).GetComponent<AssetTile>() : Instantiate(template, page);
                     j++;
                     tile.library = this;
                     tile.kind = kind;
                     tile.key = key;
-                    tile.sheet = sheet;
+                    tile.pieceId = pieceId;
                     tile.label.text = title;
                     tile.preview.texture = texture;
                     tile.preview.Show(texture != null);
@@ -102,8 +97,9 @@ namespace Swade
                 }
                 if (Category == 0)
                 {
-                    foreach (var c in ui.S.characters)
-                        Add(c.name, "token", c.model, ui.setup.catalog.Find("token", c.model)?.thumbnail, c.id);
+                    foreach (var piece in ui.S.pieces)
+                        if (piece.kind == "token")
+                            Add(piece.Name, "token", piece.asset, ui.setup.catalog.Find("token", piece.asset)?.thumbnail, piece.id);
                 }
                 else if (Category == 2)
                 {
@@ -142,16 +138,20 @@ namespace Swade
             }
             shelf.empty.Show(count == 0);
             if (count == 0)
-                shelf.empty.text = shelf.search.text.Length > 0 ? "Ничего не найдено" : Category == 0 ? "Пока нет персонажей" : Category == 2 ? "Добавьте PNG или JPG" : "Пока нет сохранённых кампаний";
+                shelf.empty.text = shelf.search.text.Length > 0 ? "Ничего не найдено" : Category == 0 ? "Пока нет фигурок" : Category == 2 ? "Добавьте PNG или JPG" : "Пока нет сохранённых кампаний";
         }
         public void OpenTile(AssetTile t)
         {
             if (t.kind == "scene")
                 ui.Load(t.key);
-            else if (!string.IsNullOrEmpty(t.sheet))
-                ui.sheets.Open(t.sheet);
-            else if (t.kind == "token")
-                Create(t.key);
+            else if (!string.IsNullOrEmpty(t.pieceId))
+            {
+                var piece = ui.S.Piece(t.pieceId);
+                if (piece == null) return;
+                ui.input.Select(piece.id);
+                ui.camera.Frame(BoardView.At(piece));
+                Hide();
+            }
             else
             {
                 ui.input.Place(t.kind, t.key, Vector3.zero);
@@ -171,53 +171,8 @@ namespace Swade
             ghost.Show(false);
             if (ui.Over(point))
                 return;
-            if (tile.kind == "scene")
-            {
-                ui.Load(tile.key);
-                return;
-            }
-            if (!string.IsNullOrEmpty(tile.sheet) && ui.S.Token(tile.sheet) != null)
-            {
-                var piece = ui.S.Token(tile.sheet);
-                ui.input.Select(piece.id);
-                ui.camera.Frame(BoardView.At(piece));
-                Hide();
-                ui.Toast("Персонаж уже на поле");
-                return;
-            }
-            ui.input.Drop(point, tile.kind, tile.key, tile.sheet ?? "");
-        }
-        public void NewCharacter() => Create("Knight");
-        public void Create(string key, string piece = "")
-        {
-            bind = piece;
-            model = key;
-            characterName.Value(key.Replace('_', ' '), true);
-            modelChoice.SetActive(piece == "");
-            create.Show();
-            Choose(0);
-            characterName.ActivateInputField();
-        }
-        public void Choose(int delta)
-        {
-            var models = ui.setup.catalog.models.FindAll(m => m.kind == "token");
-            int index = (models.FindIndex(m => m.key == model) + delta + models.Count) % models.Count;
-            var m = models[index];
-            model = m.key;
-            previewTitle.text = m.label;
-            portrait.texture = m.thumbnail;
-        }
-        public void Submit(int wild)
-        {
-            int before = ui.S.characters.Count;
-            ui.room.Submit(new Command("create", bind, model, wild, characterName.text.Trim()));
-            if (ui.S.characters.Count == before)
-                return;
-            create.Hide();
-            if (bind == "" && (Visible || manager.Visible))
-                Select(0);
-            else if (bind != "")
-                ui.sheets.Open(ui.S.characters[before].id);
+            if (tile.kind == "scene" || !string.IsNullOrEmpty(tile.pieceId)) OpenTile(tile);
+            else ui.input.Drop(point, tile.kind, tile.key);
         }
         public void Import()
         {

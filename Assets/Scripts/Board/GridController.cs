@@ -27,6 +27,7 @@ namespace Swade
 
         internal void Apply(Board settings)
         {
+            transform.localScale = new Vector3(settings.cellSize, 1, settings.cellSize);
             gridRenderer.enabled = settings.grid;
             if (!settings.grid || (columns == settings.width && rows == settings.height)) return;
 

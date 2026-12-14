@@ -19,67 +19,78 @@ namespace Swade
             }
             return null;
         }
-        readonly Dictionary<Renderer, string> gear = new();
+        readonly List<Renderer> accessories = new();
         readonly Animator animator;
-        readonly string model;
-        string next = "Idle", active;
-        float busy;
+        readonly bool useTransitions;
+        string current;
+
         public Figure(GameObject obj, string model)
         {
             animator = obj.GetComponentInChildren<Animator>();
-            this.model = model;
-            foreach (var r in obj.GetComponentsInChildren<Renderer>(true))
+            string accessory = model switch
             {
-                var n = GearNode(r.transform);
-                if (n != null)
-                    gear[r] = n;
-            }
-            if (animator)
-            {
-                animator.Play("Idle", 0, 0);
-                animator.Update(0);
-            }
-        }
-        public void Dress(Character c)
-        {
-            bool two = c?.Weapon.twoHanded ?? false;
-            string weapon = model switch
-            {
-                "Knight" => two ? "2H_Sword" : "1H_Sword",
-                "Barbarian" => two ? "2H_Axe" : "1H_Axe",
-                "Mage" => two ? "2H_Staff" : "1H_Wand",
-                _ => c != null && !c.Weapon.Melee ? (two ? "2H_Crossbow" : "1H_Crossbow") : "Knife"
+                "Knight" => "1H_Sword",
+                "Barbarian" => "1H_Axe",
+                "Mage" => "2H_Staff",
+                "Skeleton_Mage" => "Skeleton_Mage_Hat",
+                "Skeleton_Minion" => "Skeleton_Minion_Cloak",
+                "Skeleton_Warrior" => "Skeleton_Warrior_Helmet",
+                "Skeleton_Rogue" => "Skeleton_Rogue_Cape",
+                _ => "Knife"
             };
-            if (c != null && c.Equipped("weapon") == null)
-                weapon = "";
-            foreach (var pair in gear)
-                pair.Key.enabled = pair.Value == weapon || c?.Shield > 0 && (pair.Value == "Round_Shield" || pair.Value == "Barbarian_Round_Shield");
-            var pose = c?.dead == true ? "Death_A_Pose" : c?.down == true ? "Lie_Pose" : "Idle";
-            if (next != pose)
+            foreach (var renderer in obj.GetComponentsInChildren<Renderer>(true))
             {
-                next = pose;
-                if (pose != "Idle")
-                    Play(pose == "Lie_Pose" ? "Lie_Down" : "Death_A", 1.1f);
+                string node = GearNode(renderer.transform);
+                if (renderer.name == accessory) node = accessory;
+                if (node == null) continue;
+                renderer.enabled = false;
+                if (node == accessory) accessories.Add(renderer);
             }
-        }
-        public void Play(string clip, float duration = .75f)
-        {
-            if (animator && animator.HasState(0, Animator.StringToHash("Base Layer." + clip)))
+            if (!animator) return;
+            bool moving = false, attack = false;
+            foreach (var parameter in animator.parameters)
             {
-                animator.CrossFadeInFixedTime(clip, .09f, 0, 0);
-                busy = Time.time + duration;
-                active = clip;
+                if (parameter.name == "IsMoving" && parameter.type == AnimatorControllerParameterType.Bool) moving = true;
+                if (parameter.name == "Attack" && parameter.type == AnimatorControllerParameterType.Trigger) attack = true;
             }
+            useTransitions = moving && attack;
+            if (!useTransitions) ChangeState("Idle");
         }
-        public void Tick(bool moving, bool running)
+
+        public void Dress(bool visible)
         {
-            if (!animator || Time.time < busy)
+            foreach (var item in accessories) item.enabled = visible;
+        }
+
+        public void Attack()
+        {
+            if (!animator) return;
+            if (useTransitions) animator.SetTrigger("Attack");
+            else ChangeState("1H_Melee_Attack_Chop");
+        }
+
+        public void Tick(bool moving)
+        {
+            if (!animator) return;
+            if (useTransitions)
+            {
+                animator.SetBool("IsMoving", moving);
                 return;
-            string clip = moving && next == "Idle" ? (running ? "Running_A" : "Walking_A") : next;
-            if (active != clip)
-                Play(clip, 0);
-            else if (animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1 && !animator.IsInTransition(0) && next == "Idle")
-                animator.Play(clip, 0, 0);
+            }
+
+            // В исходных контроллерах нет параметров. Оставляем их рабочими до настройки переходов.
+            var state = animator.GetCurrentAnimatorStateInfo(0);
+            if (animator.IsInTransition(0)) return;
+            if (current == "1H_Melee_Attack_Chop" && state.normalizedTime < 1) return;
+            string next = moving ? "Walking_A" : "Idle";
+            if (current != next || (!state.loop && state.normalizedTime >= 1)) ChangeState(next);
+        }
+
+        void ChangeState(string name)
+        {
+            if (!animator.HasState(0, Animator.StringToHash("Base Layer." + name))) return;
+            current = name;
+            animator.CrossFadeInFixedTime(name, .08f, 0, 0);
         }
     }
 }

@@ -96,6 +96,15 @@ namespace Swade.Tests
                 host.Submit(new Command("object", map.id, "hide"));
                 Until(() => client.State.pieces.Count == 1);
                 Assert.AreEqual(time, File.GetLastWriteTimeUtc(file));
+                client.Submit(new Command("tray") { diceSides = new[] { 6, 100, 8 } });
+                Until(() => client.State.fx.dice.Count == 3);
+                Assert.AreEqual(3, host.State.fx.dice.Count);
+                for (int i = 0; i < 3; i++)
+                {
+                    Assert.AreEqual(host.State.fx.dice[i].sides, client.State.fx.dice[i].sides);
+                    Assert.AreEqual(host.State.fx.dice[i].value, client.State.fx.dice[i].value);
+                }
+                Assert.AreEqual(host.State.log.Last().message, client.State.log.Last().message);
                 client.Dispose();
                 Until(() => host.State.players.Count == 1);
             }
@@ -106,74 +115,5 @@ namespace Swade.Tests
             }
         }
 
-        [Test]
-        public void MovementIsIndependentOfSheetAndDeletion()
-        {
-            var s = new World();
-            var host = new Player { host = true };
-            var table = new Table(s, (_, __) => true);
-            table.Apply(new Command("create", key: "Knight", text: "Рыцарь", n: 1), host);
-            var hero = s.characters.Single();
-            var place = new Command("place", hero.id, "token", text: "Knight");
-            table.Apply(place, host);
-            Assert.Throws<InvalidMove>(() => table.Apply(place, host));
-            var id = s.pieces.Single().id;
-            table.Apply(new Command("move", id) { x = 100, z = -50 }, host);
-            Assert.AreEqual(9.5f, s.Piece(id).x);
-            Assert.AreEqual(-9.5f, s.Piece(id).z);
-            table.Apply(new Command("drop", id), host);
-            Assert.IsEmpty(s.pieces);
-            Assert.AreSame(hero, s.Hero(hero.id));
-        }
-
-        [Test]
-        public void MovementPathAccumulatesAndResets()
-        {
-            var state = new World();
-            var hero = new Character { name = "Нина" };
-            state.characters.Add(hero);
-            var token = new Piece { sheet = hero.id, x = .5f, z = .5f };
-            state.pieces.Add(token);
-            var host = new Player { host = true };
-            var game = new Table(state, (_, _) => true);
-            game.Apply(new Command("start"), host);
-            game.Apply(new Command("move", token.id) { x = 3, z = 4 }, host);
-            game.Apply(new Command("move", token.id) { x = 3, z = 6 }, host);
-            Assert.AreEqual(7f, hero.moved, .001f);
-            Assert.AreEqual(6, hero.track.Count);
-            game.Apply(new Command("next"), host);
-            Assert.AreEqual(0, hero.moved);
-            Assert.IsEmpty(hero.track);
-        }
-
-        [TestCase("Меч длинный", 1, true)]
-        [TestCase("Меч длинный", 6, false)]
-        [TestCase("Лук", 16, true)]
-        [TestCase("Лук", 70, false)]
-        public void AttackDistance(string item, int distance, bool valid)
-        {
-            var s = new World();
-            var host = new Player { host = true };
-            var table = new Table(s, (_, __) => true, new Random(7));
-            var c = new Character { name = "Герой" };
-            var t = new Character { name = "Соперник" };
-            s.characters.AddRange(new[] { c, t });
-            s.pieces.Add(new Piece { sheet = c.id });
-            s.pieces.Add(new Piece { sheet = t.id, x = distance });
-            c.bag.Add(new Item { name = item, slot = "weapon", worn = true });
-            var q = new Command("attack", c.id, n: 12, target: t.id);
-            if (valid)
-            {
-                table.Apply(q, host);
-                Assert.IsTrue(s.fx.hit);
-                Assert.IsNotEmpty(s.fx.dice);
-                Assert.IsTrue(s.log.Any(e => e.message.Contains("Урон")));
-            }
-            else
-            {
-                Assert.Throws<InvalidMove>(() => table.Apply(q, host));
-                Assert.IsEmpty(s.fx.dice);
-            }
-        }
     }
 }

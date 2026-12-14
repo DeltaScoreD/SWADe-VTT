@@ -19,13 +19,11 @@ namespace Swade
         [SerializeField] private GameObject notePrefab;
         [SerializeField] private GameObject linePrefab;
         [SerializeField] private LineRenderer selectionPrefab;
-        [SerializeField] private LineRenderer trailPrefab;
         [SerializeField] private TMP_Text labelPrefab;
         [SerializeField] private TextureCache textures;
 
         [Header("Отображение")]
         [SerializeField, Min(.1f)] private float walkSpeed = 6;
-        [SerializeField, Min(.1f)] private float runSpeed = 10;
         [SerializeField, Min(0)] private float labelHeight = 1.68f;
         [SerializeField] private Color selectedLabel = new Color(1,.81f,.43f);
         [SerializeField] private Color selectedLine = Color.cyan;
@@ -69,15 +67,14 @@ namespace Swade
             if (piece.kind == "token")
             {
                 LineRenderer ring = Instantiate(selectionPrefab, instance.transform, false);
-                LineRenderer path = Instantiate(trailPrefab, instance.transform, false);
-                view.BindCharacter(ring, path);
+                view.BindToken(ring);
             }
             return view;
         }
 
         internal void UpdatePiece(PieceView view, bool selected, BoardView board)
         {
-            view.Tick(walkSpeed, runSpeed);
+            view.Tick(walkSpeed);
             view.SetSelected(selected, selectedLabel, selectedLine);
             if (nameplates.gameObject.activeSelf) view.PositionLabel(board, labelHeight);
         }

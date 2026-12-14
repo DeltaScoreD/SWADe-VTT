@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Collections.Generic;
 using UnityEngine;
@@ -19,14 +18,8 @@ namespace Swade
         Peer server;
         Table table;
         public World State { get; private set; } = new();
-        public string Self
-        {
-            get; private set;
-        }
-        public bool Host
-        {
-            get; private set;
-        }
+        public string Self { get; private set; }
+        public bool Host { get; private set; }
         public string Status { get; private set; } = "Подключение…";
         public event Action<Changes> Changed;
         public event Action<string> Message;
@@ -57,7 +50,7 @@ namespace Swade
         }
         public void Load(World next)
         {
-            Table.Require(Host && next.pieces.All(p => p.kind is "line" or "note" || Asset(p.kind, p.asset)), "Не найден ресурс");
+            Table.Require(Host && next.pieces.TrueForAll(p => p.kind is "line" or "note" || Asset(p.kind, p.asset)), "Не найден ресурс");
             next.players = State.players;
             State = next;
             table = new Table(State, Asset);
@@ -117,6 +110,30 @@ namespace Swade
                 catch (Exception e) { Debug.LogWarning(e); p.Dispose(); }
             });
         }
+        void Join(Peer p, Command q)
+        {
+            if (q?.op != "hello" || q.key?.Length != 32 || string.IsNullOrWhiteSpace(q.text) || q.text.Length > 64)
+            {
+                p.Dispose();
+                return;
+            }
+            var id = Campaigns.Hash(q.key);
+            if (State.players.Exists(a => a.id == id))
+            {
+                p.Dispose();
+                return;
+            }
+            p.player = new Player { name = q.text, id = id };
+            State.players.Add(p.player);
+            State.fx = new();
+            State.Log("Стол", q.text + " подключился");
+            Publish();
+            var snapshot = new Diff().Take(State, false, true);
+            snapshot.self = id;
+            p.Send(JsonUtility.ToJson(snapshot));
+            clients.Add(p);
+        }
+
         void FromClient(Peer p, byte[] bytes)
         {
             if (bytes == null)
@@ -133,31 +150,12 @@ namespace Swade
             var q = JsonUtility.FromJson<Command>(Encoding.UTF8.GetString(bytes));
             if (p.player == null)
             {
-                if (q?.op != "hello" || q.key?.Length != 32 || string.IsNullOrWhiteSpace(q.text) || q.text.Length > 64)
-                {
-                    p.Dispose();
-                    return;
-                }
-                var id = Campaigns.Hash(q.key);
-                if (State.players.Any(a => a.id == id))
-                {
-                    p.Dispose();
-                    return;
-                }
-                p.player = new Player { name = q.text, id = id };
-                State.players.Add(p.player);
-                State.fx = new();
-                State.Log("Стол", q.text + " подключился");
-                Publish();
-                var snapshot = new Diff().Take(State, false, true);
-                snapshot.self = id;
-                p.Send(JsonUtility.ToJson(snapshot));
-                clients.Add(p);
+                Join(p, q);
                 return;
             }
             if (q.op == "image")
             {
-                Table.Require(Campaigns.IsKey(q.key) && State.pieces.Any(m => m.kind == "map" && !m.hidden && m.asset == q.key));
+                Table.Require(Campaigns.IsKey(q.key) && State.pieces.Exists(m => m.kind == "map" && !m.hidden && m.asset == q.key));
                 var data = File.ReadAllBytes(files.Image(q.key));
                 byte[] packet = new byte[data.Length + 65];
                 Encoding.ASCII.GetBytes(q.key, 0, 64, packet, 1);

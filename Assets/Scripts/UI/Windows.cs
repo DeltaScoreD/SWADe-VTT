@@ -66,7 +66,6 @@ namespace Swade
             if (force || !field.isFocused)
                 field.SetTextWithoutNotify(value ?? "");
         }
-        public static int Number(this TMP_InputField field, int fallback = 0) => int.TryParse(field.text, out var n) ? n : fallback;
         public static void Mark(this Button b, bool active)
         {
             b.image.color = active ? new Color(.51f, .35f, .18f) : new Color(.188f, .188f, .224f);
@@ -88,14 +87,13 @@ namespace Swade
         readonly List<DataRow> pool = new();
         int used;
         public void Begin() => used = 0;
-        public DataRow Add(string label, string caption = null, Action click = null, string second = null, Action alternate = null)
+        public void Add(string label, string caption = null, Action click = null)
         {
             if (used == pool.Count)
                 pool.Add(UnityEngine.Object.Instantiate(prefab, content));
             var row = pool[used++];
             row.Show(true);
-            row.Bind(label, caption, click, second, alternate);
-            return row;
+            row.Bind(label, caption, click);
         }
         public void End()
         {

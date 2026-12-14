@@ -39,36 +39,32 @@ namespace Swade
         [SerializeField] private RulerTool ruler;
         [SerializeField] private DrawingTool drawing;
         [SerializeField] private EraserTool eraser;
-        [SerializeField] private TargetSelection target;
         [Header("Мышь")]
         [SerializeField, Min(1)] private float dragThresholdPixels = 4;
-        [SerializeField, Range(.1f,.65f)] private float doubleClickSeconds = .32f;
 
         private bool pressed;
         private bool dragging;
         private Vector2 pressPoint;
         private Vector3 origin;
-        private string lastClicked;
-        private float lastClickTime;
         private Room Room => interfaceController.room;
         internal Piece First => selection.First;
         public bool CapturesPointer => pressed || handles.Dragging || eraser.Active;
 
         internal void ResetTools() => tools.SelectObjects();
 
-        internal void Drop(Vector2 position, string kind, string asset, string id = "")
+        internal void Drop(Vector2 position, string kind, string asset)
         {
             if (interfaceController.Over(position) || !picker.Ground(position, out Vector3 point))
             {
                 interfaceController.Toast("Перетащите на игровое поле");
                 return;
             }
-            Place(kind, asset, point, id);
+            Place(kind, asset, point);
         }
 
-        internal void Place(string kind, string asset, Vector3 point, string id = "")
+        internal void Place(string kind, string asset, Vector3 point)
         {
-            Room.Submit(new Command("place", id, kind, text: asset) { x = point.x, z = point.z });
+            Room.Submit(new Command("place", key: kind, text: asset) { x = point.x, z = point.z });
         }
 
         internal void Select(string id)
@@ -78,25 +74,18 @@ namespace Swade
             Refresh();
         }
 
-        internal void Target(Character actor, string action)
-        {
-            tools.SelectObjects();
-            target.Begin(actor, action);
-            Refresh();
-        }
+        internal string[] SelectedIds() => new System.Collections.Generic.List<string>(selection.Ids).ToArray();
 
         internal void Refresh()
         {
-            context.Refresh(tools.ManipulatesObjects && !dragging && !handles.Dragging && !target.Active);
+            context.Refresh(tools.ManipulatesObjects && !dragging && !handles.Dragging);
         }
 
         internal void CancelGesture()
         {
             if (handles.Dragging) handles.Cancel();
             if (dragging && tools.ManipulatesObjects) movement.Finish(false);
-            lastClicked = null;
             pressed = dragging = false;
-            target.Cancel();
             eraser.Cancel();
             ruler.Clear();
         }
@@ -117,14 +106,14 @@ namespace Swade
             }
 
             var pointer = new BoardPointer(mouse, keyboard, interfaceController);
-            bool showHandles = tools.ManipulatesObjects && !target.Active && selection.Ids.Count == 1;
+            bool showHandles = tools.ManipulatesObjects && selection.Ids.Count == 1;
             if (handles.Process(First, showHandles && !pressed, pointer))
             {
                 Refresh();
                 return;
             }
             if (keyboard != null && HandleKeyboard(keyboard, pointer.Control)) return;
-            if (pointer.RightPressed && (!tools.ManipulatesObjects || target.Active || pressed))
+            if (pointer.RightPressed && (!tools.ManipulatesObjects || pressed))
             {
                 tools.SelectObjects();
                 return;
@@ -147,14 +136,14 @@ namespace Swade
             if (keyboard.f1Key.wasPressedThisFrame) interfaceController.ToggleHud();
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
-                if (pressed || target.Active || tools.Active != BoardTool.Select) tools.SelectObjects();
+                if (pressed || tools.Active != BoardTool.Select) tools.SelectObjects();
                 else if (interfaceController.CloseTop()) return true;
                 else if (interfaceController.library.Visible) interfaceController.library.Hide();
                 else Select(null);
                 return true;
             }
             tools.CheckShortcut(keyboard);
-            if (pressed || target.Active) return false;
+            if (pressed) return false;
 
             if (control && keyboard.zKey.wasPressedThisFrame)
             {
@@ -187,12 +176,6 @@ namespace Swade
             if (tools.ManipulatesObjects)
             {
                 string id = picker.Pick(pointer.Position, tools.Active == BoardTool.Edit);
-                if (target.Active)
-                {
-                    target.Resolve(Room.State.Piece(id));
-                    Refresh();
-                    return false;
-                }
                 if (!SelectAtPointer(id, pointer)) return false;
             }
             pressPoint = pointer.Position;
@@ -220,15 +203,6 @@ namespace Swade
                 if (Room.Host || selection.CanEdit(piece)) interfaceController.Details(id);
                 return false;
             }
-            if (lastClicked == id && Time.unscaledTime - lastClickTime < doubleClickSeconds)
-            {
-                if (Room.State.Hero(piece.sheet) != null) interfaceController.sheets.Open(piece.sheet);
-                else if (Room.Host && piece.kind == "token") interfaceController.library.Create(piece.asset, id);
-                lastClicked = null;
-                return false;
-            }
-            lastClicked = id;
-            lastClickTime = Time.unscaledTime;
             return selection.CanMoveAll();
         }
 
@@ -240,7 +214,6 @@ namespace Swade
                 if (!dragging)
                 {
                     dragging = true;
-                    lastClicked = null;
                     Refresh();
                 }
                 if (tools.ManipulatesObjects)
@@ -252,8 +225,6 @@ namespace Swade
                         return;
                     }
                     movement.Preview(point - origin);
-                    Vector3 start = BoardView.At(First);
-                    ruler.Measure(start, start + movement.Offset);
                 }
                 else ruler.Measure(origin, point);
             }

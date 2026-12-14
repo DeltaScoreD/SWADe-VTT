@@ -41,16 +41,16 @@ namespace Swade
         internal void Apply(Board settings)
         {
             Vector3 scale = surface.transform.localScale;
-            scale.x = settings.width / planeSize;
-            scale.z = settings.height / planeSize;
+            scale.x = settings.Width / planeSize;
+            scale.z = settings.Depth / planeSize;
             surface.transform.localScale = scale;
             Color color = originalColor;
             if (settings.surface == 1) color = moss;
             if (settings.surface == 2) color = slate;
             surfaceMaterial.color = color;
             sunlight.intensity = baseBrightness * settings.light;
-            navigation.Bounds(Mathf.Max(settings.width, settings.height));
-            ResizeFrame(settings.width - originalSize.x, settings.height - originalSize.y);
+            navigation.Bounds(Mathf.Max(settings.Width, settings.Depth));
+            ResizeFrame(settings.Width - originalSize.x, settings.Depth - originalSize.y);
         }
 
         private void ResizeFrame(float extraWidth, float extraDepth)

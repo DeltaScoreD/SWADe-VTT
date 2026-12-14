@@ -13,7 +13,7 @@ namespace Swade
         public readonly string maps;
         public Campaigns(string path)
         {
-            root = Path.Combine(path, "Campaigns");
+            root = Path.Combine(path, "Tables-v2");
             maps = Path.Combine(path, "Maps");
             Directory.CreateDirectory(root);
             Directory.CreateDirectory(maps);
@@ -71,18 +71,20 @@ namespace Swade
             var save = JsonUtility.FromJson<Save>(File.ReadAllText(path));
             Table.Require(save?.json != null && Hash(save.json) == save.hash, "Повреждённое сохранение");
             var s = JsonUtility.FromJson<World>(save.json);
-            Table.Require(s?.version == 1 && s.board != null && s.damage != null && s.log != null && s.battle != null &&
-                s.board.width is >= 6 and <= 100 && s.board.height is >= 6 and <= 100 &&
-                s.characters.All(c => c.skills != null && c.bag != null && Character.Attributes.All(n => c.Die(n) >= 4)) &&
-                s.pieces.All(p => string.IsNullOrEmpty(p.sheet) || s.Hero(p.sheet) != null) &&
-                s.pieces.All(p => p.kind != "map" || File.Exists(Image(p.asset))) &&
-                s.pieces.Select(p => p.id).Distinct().Count() == s.pieces.Count &&
-                s.characters.Select(c => c.id).Distinct().Count() == s.characters.Count &&
-                (s.battle.slots.Count == 0 || s.battle.Current != null) &&
-                s.battle.slots.All(v => v.card is >= 0 and < 54 && v.members.All(id => s.Hero(id) != null)) &&
-                s.battle.deck.All(i => i is >= 0 and < 54), "Проверьте версию, объекты и файлы карт");
-            foreach (var c in s.characters)
-                c.track ??= new();
+            Table.Require(s?.version == 2 && s.board != null && s.log != null && s.pieces != null &&
+                s.board.cellSize is >= .5f and <= 2 && s.board.surface is >= 0 and <= 2 &&
+                s.board.width is >= 6 and <= 100 && s.board.height is >= 6 and <= 100, "Неверный формат стола");
+            var ids = new System.Collections.Generic.HashSet<string>();
+            foreach (var p in s.pieces)
+            {
+                Table.Require(p != null && !string.IsNullOrEmpty(p.id) && ids.Add(p.id), "Повреждён объект");
+                if (p.kind == "map") Table.Require(File.Exists(Image(p.asset)), "Отсутствует карта");
+            }
+            var game = s.battle;
+            Table.Require(game?.slots != null && game.deck != null &&
+                (game.slots.Count == 0 || game.Current != null) &&
+                game.slots.All(slot => slot.card is >= 0 and < 54 && s.Piece(slot.pieceId)?.kind == "token") &&
+                game.deck.All(i => i is >= 0 and < 54), "Повреждена очередь");
             s.players = new();
             s.fx = new();
             return s;

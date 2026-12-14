@@ -9,10 +9,9 @@ namespace Swade
     public class Changes
     {
         public bool reset;
-        public string self, title, board, battle, damage, notice;
+        public string self, title, board, battle, notice;
         public Effects fx;
         public List<Player> players;
-        public List<Character> characters = new();
         public List<Piece> pieces = new();
         public List<Entry> log = new();
         public List<string> removed = new();
@@ -38,11 +37,8 @@ namespace Swade
                 world.board = JsonUtility.FromJson<Board>(board);
             if (!string.IsNullOrEmpty(battle))
                 world.battle = JsonUtility.FromJson<Battle>(battle);
-            if (!string.IsNullOrEmpty(damage))
-                world.damage = JsonUtility.FromJson<Pending>(damage);
             if (players?.Count > 0)
                 world.players = players;
-            Merge(world.characters, characters, removed);
             Merge(world.pieces, pieces, removed);
             Merge(world.log, log, removed);
             world.fx = fx ?? new Effects();
@@ -74,11 +70,7 @@ namespace Swade
             if (Changed("players", string.Join("|", s.players.Select(p => p.id + p.name))))
                 delta.players = s.players;
             delta.board = Field("board", s.board);
-            delta.battle = Field("battle", new Battle { slots = s.battle.slots, turn = s.battle.turn, round = s.battle.round, shuffle = s.battle.shuffle });
-            delta.damage = Field("damage", s.damage);
-            foreach (var c in s.characters)
-                if (Field(c.id, c) != null)
-                    delta.characters.Add(c);
+            delta.battle = Field("battle", new Battle { slots = s.battle.slots, turn = s.battle.turn, round = s.battle.round });
             foreach (var p in s.pieces)
                 if ((local || !p.hidden) && Field(p.id, p) != null)
                     delta.pieces.Add(p);

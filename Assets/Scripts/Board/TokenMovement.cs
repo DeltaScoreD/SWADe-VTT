@@ -8,7 +8,7 @@ namespace Swade
         [SerializeField] private TokenSelection selection;
         [SerializeField] private BoardView board;
 
-        internal Vector3 Offset { get; private set; }
+        private Vector3 offset;
 
         internal void Preview(Vector3 delta)
         {
@@ -21,15 +21,15 @@ namespace Swade
                 delta.x = settings.Bound(first.x + delta.x, settings.width) - first.x;
                 delta.z = settings.Bound(first.z + delta.z, settings.height) - first.z;
             }
-            Offset = delta;
+            offset = delta;
             foreach (string id in selection.Ids)
                 board.Preview(id, delta);
         }
 
         internal void Finish(bool commit)
         {
-            Vector3 delta = Offset;
-            Offset = Vector3.zero;
+            Vector3 delta = offset;
+            offset = Vector3.zero;
             bool submitted = commit && selection.CanMoveAll();
             if (submitted)
             {

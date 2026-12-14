@@ -15,7 +15,6 @@ namespace Swade
         [Header("Проекция и эффекты")]
         [SerializeField] private Camera mainCamera;
         [SerializeField] private Dice3D dice;
-        [SerializeField] private Shader diceShader;
 
         private readonly Dictionary<string,PieceView> views = new();
         private World state;
@@ -27,7 +26,11 @@ namespace Swade
             set => spawner.Nameplates.Show(value);
         }
 
-        internal void Initialize() => dice.Init(mainCamera, diceShader);
+        public void ClearDice() => dice.Clear();
+        public void PreviewDice(List<int> selection)
+        {
+            if (ShowDice) dice.Preview(selection);
+        }
         internal Texture2D Texture(string key) => spawner.Textures.Get(key);
         internal string Pick(Vector2 screen, bool edit) => picker.Pick(screen, edit);
         internal string LineAt(Vector2 screen) => picker.LineAt(screen);
@@ -42,6 +45,7 @@ namespace Swade
             state = gameState;
             if (changes.reset)
             {
+                dice.Clear();
                 foreach (PieceView view in views.Values) view.Remove();
                 views.Clear();
                 selection.Clear();
@@ -58,24 +62,11 @@ namespace Swade
                 selection.Remove(id);
             }
             foreach (Piece piece in changes.pieces) Sync(piece);
-            foreach (Character character in changes.characters)
-            {
-                Piece piece = state.Token(character.id);
-                if (piece != null) Sync(piece);
-            }
-
             Effects effects = changes.fx;
             if (effects == null) return;
             if (ShowDice && effects.dice.Count > 0) dice.Roll(effects.dice);
-            if (!string.IsNullOrEmpty(effects.actor)) Animate(effects.actor, effects.clip);
-            if (effects.hit && state.Hero(effects.target) is { down: false, dead: false })
-                Animate(effects.target, "Hit_A");
-        }
-
-        private void Animate(string sheetId, string clip)
-        {
-            Piece piece = state.Token(sheetId);
-            if (piece != null && views.TryGetValue(piece.id, out PieceView view)) view.Play(clip);
+            if (!string.IsNullOrEmpty(effects.actor) && views.TryGetValue(effects.actor, out var actor))
+                actor.Attack();
         }
 
         private void Sync(Piece piece)
@@ -92,7 +83,7 @@ namespace Swade
                 if (view == null) return;
                 views.Add(piece.id, view);
             }
-            view.Apply(piece, state.Hero(piece.sheet), spawner.Textures);
+            view.Apply(piece, spawner.Textures);
         }
 
         internal void Pose(string id, Vector3 position, Vector3 angles)

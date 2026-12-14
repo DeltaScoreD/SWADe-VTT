@@ -35,11 +35,7 @@ namespace Swade
 
         internal bool CanEdit(Piece piece)
         {
-            if (piece == null || piece.locked) return false;
-            Room room = session.Room;
-            if (room.Host) return true;
-            Character character = room.State.Hero(piece.sheet);
-            return character != null && character.Can(room.Self);
+            return Table.CanEdit(piece, session.Room.Self, session.Room.Host);
         }
 
         internal bool CanMoveAll()
