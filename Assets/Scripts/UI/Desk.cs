@@ -214,17 +214,13 @@ namespace Swade
         void RefreshSession()
         {
             sessionState.text = room.Status + "  ·  " + S.players.Count + " за столом";
-            battleText.text = S.battle.Current == null ? "Раздать карты" : "Порядок ходов";
+            battleText.text = "Инициатива";
         }
         public void Rename() => room.Submit(new Command("board", key: "title", text: campaign.text.Trim()));
         public void Battle()
         {
-            if (S.battle.Current == null)
-                room.Submit(new Command("start") { ids = input.SelectedIds() });
-            else
-                activity.Order();
-            if (S.battle.Current != null)
-                session.Hide();
+            session.Hide();
+            activity.Order();
         }
         public void People()
         {

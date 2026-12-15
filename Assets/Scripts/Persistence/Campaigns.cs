@@ -82,9 +82,25 @@ namespace Swade
             }
             var game = s.battle;
             Table.Require(game?.slots != null && game.deck != null &&
-                (game.slots.Count == 0 || game.Current != null) &&
-                game.slots.All(slot => slot.card is >= 0 and < 54 && s.Piece(slot.pieceId)?.kind == "token") &&
-                game.deck.All(i => i is >= 0 and < 54), "Повреждена очередь");
+                game.round >= 0 && game.slots.Count <= 54 &&
+                game.slots.All(slot => slot != null && s.Piece(slot.pieceId)?.kind == "token") &&
+                game.slots.Select(slot => slot.pieceId).Distinct().Count() == game.slots.Count &&
+                game.deck.All(i => i is >= 0 and < 54) && game.deck.Distinct().Count() == game.deck.Count,
+                "Повреждена очередь");
+            if (game.round == 0)
+            {
+                game.turn = -1;
+                Table.Require(game.slots.All(slot => slot.card == -1), "В списке есть лишние карты");
+            }
+            else
+            {
+                Table.Require(game.slots.All(slot => slot.card is >= 0 and < 54) &&
+                    game.slots.Select(slot => slot.card).Distinct().Count() == game.slots.Count &&
+                    (game.Current != null || game.slots.All(slot => slot.done)), "Проверьте карты и ход");
+                // Прежние сохранения могли содержать собранную вручную полную колоду.
+                foreach (var slot in game.slots) game.deck.Remove(slot.card);
+                if (game.slots.Any(slot => slot.card >= 52)) game.jokerDealt = true;
+            }
             s.players = new();
             s.fx = new();
             return s;

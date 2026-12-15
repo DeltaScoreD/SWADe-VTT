@@ -16,6 +16,9 @@ namespace Swade
         public Button[] filters;
         [Header("Необязательная карточка в Canvas")]
         public TMP_Text cardRank, cardSuit;
+        [Header("Инициатива")]
+        public TMP_Text orderTitle, dealLabel;
+        public Button deal, resetOrder;
         public GameObject gmControls;
         public RowList entries, slots;
         string filter = "";
@@ -108,7 +111,17 @@ namespace Swade
             gmControls.SetActive(ui.room.Host);
             RefreshOrder();
         }
-        public void Turn(string op) => ui.room.Submit(new Command(op));
+        public void AddSelected()
+        {
+            ui.room.Submit(new Command("joinOrder") { ids = ui.input.SelectedIds() });
+        }
+
+        public void Turn(string op)
+        {
+            if (op == "next") ui.room.Submit(new Command(op, B.Current?.pieceId));
+            else ui.room.Submit(new Command(op));
+        }
+
         public void Fold() => roundDetails.Show(!roundDetails.gameObject.activeSelf);
         // На тёмной панели чёрные масти выводятся светлым текстом.
         string CardText(int card)
@@ -119,17 +132,29 @@ namespace Swade
 
         void RefreshOrder()
         {
+            orderTitle.text = B.round == 0 ? "Инициатива" : "Инициатива    /    Раунд " + B.round;
+            dealLabel.text = B.round == 0 ? "Раздать карты" : "Новый раунд";
+            deal.interactable = resetOrder.interactable = B.slots.Count > 0;
             slots.Begin();
-            for (int i = 0; i < B.slots.Count; i++)
+            foreach (var slot in B.slots)
             {
-                int index = i;
-                var slot = B.slots[i];
-                string label = CardText(slot.card) + "   " + ui.S.Piece(slot.pieceId).Name;
-                if (i == B.turn) label = "Ход   •   " + label;
-                slots.Add(label, "Ход", ui.room.Host && i != B.turn ? () => ui.room.Submit(new Command("turn", n: index)) : null);
+                string id = slot.pieceId;
+                var piece = ui.S.Piece(id);
+                bool active = slot == B.Current;
+                string status = active ? "Ход   •   " : slot.done ? "Был ход   " : "";
+                string label = status + CardText(slot.card) + "    " + piece.Name;
+                System.Action choose = null;
+                if (active && (ui.room.Host || piece.owner == ui.room.Self))
+                    choose = () => Turn("next");
+                else if (!active && ui.room.Host && B.round > 0)
+                    choose = () => ui.room.Submit(new Command("turn", id));
+
+                var row = slots.Add(label, active ? "Далее" : "Ход", choose);
+                row.MarkTurn(active, ui.room.Host ? () => ui.room.Submit(new Command("leaveOrder", id)) : null);
             }
             slots.End();
         }
+
         public void Refresh(Changes d)
         {
             if (d.log.Count > 0)
@@ -141,14 +166,19 @@ namespace Swade
                     result.text = roll.message;
             }
             if (!d.reset && string.IsNullOrEmpty(d.battle) && d.pieces.Count == 0) return;
-            strip.Show(B.Current != null);
+            if (!ui.room.Host && B.slots.Count == 0) initiative.Hide();
+            if (initiative.Visible) RefreshOrder();
+            strip.Show(B.slots.Count > 0);
+            round.text = B.round == 0 ? "Список" : "Раунд " + B.round;
             if (B.Current == null)
             {
-                initiative.Hide();
+                acting.text = B.round == 0 ? "До раздачи   •   " + B.slots.Count : "Раунд завершён";
+                next.Show(false);
+                if (cardRank) cardRank.text = "";
+                if (cardSuit) cardSuit.text = "";
                 return;
             }
             var piece = ui.S.Piece(B.Current.pieceId);
-            round.text = "Раунд " + B.round;
             int card = B.Current.card;
             if (cardRank && cardSuit)
             {
@@ -159,7 +189,6 @@ namespace Swade
             }
             else acting.text = CardText(card) + "  " + piece.Name;
             next.Show(ui.room.Host || piece.owner == ui.room.Self);
-            if (initiative.Visible) RefreshOrder();
         }
     }
 }

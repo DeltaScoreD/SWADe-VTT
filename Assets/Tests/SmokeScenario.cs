@@ -46,6 +46,13 @@ public class SmokeScenario : MonoBehaviour
     IEnumerator Shot(string name){
         yield return new WaitForSecondsRealtime(.5f);
         Canvas.ForceUpdateCanvases();
+        // В пакетном режиме Unity не рисует вторую камеру автоматически.
+        if (name.StartsWith("tray-"))
+        {
+            var trayCamera = GameObject.Find("DiceCamera").GetComponent<Camera>();
+            if (!trayCamera.targetTexture) Debug.LogError("SMOKE DICE CAMERA FAILURE");
+            trayCamera.Render();
+        }
         table.view.Render();
         var old=RenderTexture.active;
         RenderTexture.active=scene;
@@ -224,12 +231,43 @@ public class SmokeScenario : MonoBehaviour
             Debug.Log("SMOKE POSE "+prop.x+" "+prop.elevation+" "+prop.yaw+" "+prop.pitch+" "+prop.roll);
             if(prop.elevation<=0 || prop.x!=3.23f || Mathf.Abs(Mathf.DeltaAngle(prop.yaw,315))>1)Debug.LogError("SMOKE GIZMO FAILURE");
             ui.input.Select(hero.id);
-            ui.Battle();
-            if(room.State.battle.Current?.pieceId != hero.id)Debug.LogError("SMOKE ORDER FAILURE");
-            yield return Shot("order-"+scene.width);
-            ui.activity.Order();
+            ui.Session();
+            yield return Click(ui.battle);
+            var order = ui.activity;
+            var add = order.gmControls.transform.Find("Добавить").GetComponent<UnityEngine.UI.Button>();
+            yield return Click(add);
+            if (room.State.battle.slots.Count != 1 || room.State.battle.Current != null)
+                Debug.LogError("SMOKE ORDER PREP FAILURE");
+            ui.input.Select(room.State.pieces[1].id);
+            yield return Click(add);
+            yield return Click(order.deal);
+            if (room.State.battle.slots.Count != 2 || room.State.battle.round != 1)
+                Debug.LogError("SMOKE ORDER FAILURE");
+            int otherTurn = 1 - room.State.battle.turn;
+            yield return Click(order.slots.content.GetChild(otherTurn).GetComponent<DataRow>().primary);
+            if (room.State.battle.turn != otherTurn) Debug.LogError("SMOKE MANUAL TURN FAILURE");
+            var other = room.State.battle.slots.FindIndex(s => s.pieceId != hero.id);
+            yield return Click(order.slots.content.GetChild(other).GetComponent<DataRow>().secondary);
+            if (room.State.battle.Current?.pieceId != hero.id || room.State.pieces.Count != 11)
+                Debug.LogError("SMOKE REMOVE FAILURE");
+            yield return Click(order.deal);
+            if (room.State.battle.round != 2) Debug.LogError("SMOKE REDEAL FAILURE");
+            for (int index=1; index<7; index++)
+            {
+                ui.input.Select(room.State.pieces[index].id);
+                yield return Click(add);
+            }
+            ui.input.Select(null);
+            yield return Click(order.deal);
             yield return Shot("cards-"+scene.width);
-            ui.activity.initiative.Hide();
+            yield return Click(order.resetOrder);
+            if (room.State.battle.slots.Count != 0) Debug.LogError("SMOKE CLEAR FAILURE");
+            ui.input.Select(hero.id);
+            yield return Click(add);
+            yield return Click(order.deal);
+            order.initiative.Hide();
+            Debug.Log("SMOKE ORDER added, dealt, removed, new round, reset, current " + room.State.battle.Current.card);
+            yield return Shot("order-"+scene.width);
             if(args.Contains("-solo")){
                 var data=new Campaigns(path);
                 data.Write(room.State,"test");
@@ -264,6 +302,14 @@ public class SmokeScenario : MonoBehaviour
                 if(room.State.fx.dice.Count != 3 || room.State.fx.dice[2].sides != 100)
                     Debug.LogError("SMOKE TRAY FAILURE");
                 Debug.Log("SMOKE TRAY HOST "+room.State.log.Last().message);
+                yield return null; // Завершить Destroy старых экземпляров предпросмотра.
+                var dice = FindObjectsByType<DicePhysics>();
+                if (dice.Length != 4 || dice.Any(die => die.GetComponent<Rigidbody>().isKinematic))
+                    Debug.LogError("SMOKE DICE PHYSICS FAILURE");
+                yield return new WaitForSecondsRealtime(5);
+                if (dice.Any(die => !die.GetComponent<Rigidbody>().isKinematic))
+                    Debug.LogError("SMOKE DICE FINISH FAILURE");
+                Debug.Log("SMOKE DICE "+dice.Length+" rigidbodies rolled and settled");
                 yield return Shot("tray-"+scene.width);
                 ui.activity.ClearDice();
                 ui.activity.tray.Hide();
@@ -288,14 +334,17 @@ public class SmokeScenario : MonoBehaviour
             Debug.Log("SMOKE SNAPSHOT "+room.State.pieces.Count+" "+room.State.pieces[0].Name);
             if (!room.State.pieces[0].gear || room.State.battle.Current?.pieceId != room.State.pieces[0].id)
                 Debug.LogError("SMOKE REMOTE PIECE FAILURE");
-            room.Submit(new Command("next"));
+            ui.activity.Order();
+            if (ui.activity.gmControls.activeSelf) Debug.LogError("SMOKE CLIENT CONTROLS FAILURE");
+            yield return Click(ui.activity.slots.content.GetChild(0).GetComponent<DataRow>().primary);
             bool rejected=false;room.Message+=message=>{if(message.Contains("прав"))rejected=true;};
             room.Submit(new Command("board",key:"grid"));
             room.Submit(new Command("move",room.State.pieces[0].id){x=3,z=1});
             while(!rejected || room.State.pieces[0].x!=3.5f || !room.State.log.Any(e=>e.category=="Кости"))yield return null;
             if (!room.State.log.Last().message.Contains("d100[")) Debug.LogError("SMOKE TRAY CLIENT FAILURE");
             Debug.Log("SMOKE CLIENT MOVE + DENIED + DICE "+room.State.log.Last().message);
-            yield return new WaitForSecondsRealtime(.85f);yield return Shot("client-"+scene.width);
+            if (room.State.battle.round != 2) Debug.LogError("SMOKE REMOTE ROUND FAILURE");
+            yield return Shot("client-"+scene.width);
         }
         Debug.Log("SMOKE DONE errors="+errors);Application.Quit(errors==0?0:2);
     }

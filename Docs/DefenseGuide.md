@@ -4,7 +4,7 @@
 
 1. Откройте Game без Play. Разверните Canvas → Selection и выберите «Имя». В Inspector видно привязанное событие. Покажите GameSystems, Board/Tokens и префаб Knight из Assets/Table/Prefabs.
 2. Запустите Menu, создайте комнату. Перетащите две модели из библиотеки, подпишите одну. Измените облик и запустите «Жест». Откройте Animator на вложенной модели. Перетащите её через несколько клеток и нажмите Esc для отмены. Повторите с отпусканием.
-3. Щёлкните по фигуркам с Ctrl, выберите «Сессия → Раздать карты». Откройте раунд, передайте ход. В «Участниках» ведущий может назначить выделенную фигурку игроку.
+3. Щёлкните по фигуркам с Ctrl, выберите «Сессия → Инициатива → Добавить → Раздать карты». Откройте раунд, передайте ход. В «Участниках» ведущий может назначить выделенную фигурку игроку.
 4. Бросьте две d6. Ведущий один раз определяет числа, журнал и 3D-представление читают один результат. Вручную собранный лоток демонстрируйте после проверки по [инструкции](FirstD6.md).
 5. Сохраните стол, удалите фигурку и загрузите файл. Покажите восстановленные имя, позицию и очередь.
 
@@ -138,7 +138,7 @@ Assets/Table/Catalog.asset. Это ScriptableObject для общих ресур
 
 ### [Initiative.cs](../Assets/Scripts/Core/Initiative.cs)
 
-Rank даёт номинал, Suit знак масти, Red её цвет, Label полную подпись. Deal выбирает участников, вытягивает и удаляет случайные карты и упорядочивает участников. Refill возвращает номера 0–53. Remove убирает удалённую фигурку и поправляет индекс хода. Кнопки вызывают Table через Activity и Desk.
+Rank даёт номинал, Suit знак масти, Red её цвет, Label полную подпись. Add добавляет выбранных участников. Deal проводит раунд, Draw вытягивает случайную карту без возвращения, Refill собирает колоду. Pending ищет следующего участника, Next завершает ход. Remove исключает фигурку из списка. [Ручное управление и Inspector](Initiative.md).
 
 ### [TableDice.cs](../Assets/Scripts/Core/TableDice.cs)
 
@@ -168,7 +168,7 @@ TCP без компонентов Unity. Listen принимает соедин�
 
 ### [Desk.cs](../Assets/Scripts/UI/Desk.cs)
 
-Canvas. Connect соединяет ссылки на GameSystems, комнату и интерфейс. Disconnect снимает подписки. Changed обновляет BoardView и открытые панели, Tick читает ввод и скрывает сообщения. Typing проверяет фокус TMP, Over проверяет Graphic Raycaster. ToggleHud переключает Canvas Group, HideWindows закрывает окна, CloseTop закрывает верхнее. Toast и Hint показывают сообщение или подсказку. Safe выводит ошибку, Confirm сохраняет действие, Proceed подтверждает его. ExitRoom возвращает в Menu. Details открывает свойства, Note и RenameToken используют одно окно, PlaceNote применяет введённое. Session и RefreshSession показывают данные комнаты, Rename меняет название стола. Battle раздаёт карты или открывает очередь. People и RefreshPlayers показывают участников и назначение владельца. Saves выводит файлы, Load подтверждает загрузку, Save вызывает локальный Write после проверки имени. Ссылки на кнопки и окна находятся на этом компоненте.
+Canvas. Connect соединяет ссылки на GameSystems, комнату и интерфейс. Disconnect снимает подписки. Changed обновляет BoardView и открытые панели, Tick читает ввод и скрывает сообщения. Typing проверяет фокус TMP, Over проверяет Graphic Raycaster. ToggleHud переключает Canvas Group, HideWindows закрывает окна, CloseTop закрывает верхнее. Toast и Hint показывают сообщение или подсказку. Safe выводит ошибку, Confirm сохраняет действие, Proceed подтверждает его. ExitRoom возвращает в Menu. Details открывает свойства, Note и RenameToken используют одно окно, PlaceNote применяет введённое. Session и RefreshSession показывают данные комнаты, Rename меняет название стола. Battle открывает окно инициативы. People и RefreshPlayers показывают участников и назначение владельца. Saves выводит файлы, Load подтверждает загрузку, Save вызывает локальный Write после проверки имени. Ссылки на кнопки и окна находятся на этом компоненте.
 
 ### [Library.cs](../Assets/Scripts/UI/Library.cs)
 
@@ -180,7 +180,7 @@ Canvas. Shelf объединяет вкладки, поиск и страниц�
 
 ### [Activity.cs](../Assets/Scripts/UI/Activity.cs)
 
-Canvas. OpenTray открывает кости, ThrowDie добавляет тип, RemoveDie убирает один, ClearDice очищает набор и лоток. SelectionText собирает подпись, DisplaySelection обновляет её, RollSelected отправляет типы ведущему. Journal открывает журнал, Filter заполняет строки выбранной категории, Send отправляет сообщение. Order открывает список, Turn передаёт команду, Fold сворачивает полосу. CardText форматирует масть, RefreshOrder перезаполняет строки. Refresh обновляет результат и текущий ход. Поля Acting, Round и Slots показывают карты, Card Rank и Card Suit опциональны.
+Canvas. OpenTray открывает кости, ThrowDie добавляет тип, RemoveDie убирает один, ClearDice очищает набор и лоток. SelectionText собирает подпись, DisplaySelection обновляет её, RollSelected отправляет типы ведущему. Journal открывает журнал, Filter заполняет строки выбранной категории, Send отправляет сообщение. Order открывает список, AddSelected передаёт ID выбранных фигурок ведущему, Turn передаёт команду, Fold сворачивает полосу. CardText форматирует масть, RefreshOrder перезаполняет строки. Refresh обновляет результат и текущий ход. Поля Acting, Round и Slots показывают карты, Card Rank и Card Suit опциональны.
 
 ### [SettingsPanel.cs](../Assets/Scripts/UI/SettingsPanel.cs)
 
@@ -192,7 +192,7 @@ Canvas. Field открывает параметры поля, RefreshBoard чи�
 
 ### [DataRow.cs](../Assets/Scripts/UI/DataRow.cs)
 
-Префабы *Row в Assets/Table/Canvas. Bind устанавливает Label, Primary Text и действие. Primary вызывает действие выбранной строки по событию Button. Для журнала достаточно Label.
+Префабы *Row в Assets/Table/Canvas. Bind устанавливает Label, Primary Text и действие. Primary вызывает действие выбранной строки по событию Button. В SlotsRow метод MarkTurn меняет цвет фона и назначает действие исключения. Secondary вызывает его. Для журнала достаточно Label.
 
 ### [ToolIcons.cs](../Assets/Scripts/UI/ToolIcons.cs)
 

@@ -87,13 +87,14 @@ namespace Swade
         readonly List<DataRow> pool = new();
         int used;
         public void Begin() => used = 0;
-        public void Add(string label, string caption = null, Action click = null)
+        public DataRow Add(string label, string caption = null, Action click = null)
         {
             if (used == pool.Count)
                 pool.Add(UnityEngine.Object.Instantiate(prefab, content));
             var row = pool[used++];
             row.Show(true);
             row.Bind(label, caption, click);
+            return row;
         }
         public void End()
         {

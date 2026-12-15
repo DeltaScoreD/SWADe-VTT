@@ -78,6 +78,22 @@ namespace Swade.Tests
                 var tools = roots.Single(go => go.name == "Tools").transform.Find("Transform Handles");
                 Assert.IsNotNull(tools);
                 CheckBoardReferences(roots);
+                var activity = canvas.GetComponent("Activity");
+                Assert.IsNotNull(activity);
+                using var order = new SerializedObject(activity);
+                foreach (string field in new[] { "orderTitle", "dealLabel", "deal", "resetOrder", "slots.content", "slots.prefab", "next" })
+                    Assert.IsNotNull(order.FindProperty(field).objectReferenceValue, field);
+                var row = (Component)order.FindProperty("slots.prefab").objectReferenceValue;
+                using var data = new SerializedObject(row);
+                Assert.IsNotNull(data.FindProperty("background").objectReferenceValue);
+                foreach (string name in new[] { "primary", "secondary" })
+                {
+                    var button = data.FindProperty(name).objectReferenceValue;
+                    using var binding = new SerializedObject(button);
+                    var events = binding.FindProperty("m_OnClick.m_PersistentCalls.m_Calls");
+                    Assert.AreEqual(1, events.arraySize, name);
+                    CheckListener(events.GetArrayElementAtIndex(0), name);
+                }
                 foreach (string mode in new[] { "Move", "Rotate" })
                     Assert.AreEqual(3, tools.transform.Find(mode).GetComponentsInChildren<LineRenderer>(true).Length);
                 foreach (var t in roots.SelectMany(go => go.GetComponentsInChildren<Transform>(true)))

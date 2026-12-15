@@ -53,14 +53,17 @@ namespace Swade
     public class Slot
     {
         public string pieceId;
-        public int card;
+        public int card = -1; // Участник добавлен, но карты ещё не раздавали.
+        public bool done;
     }
     [Serializable]
     public class Battle
     {
         public List<Slot> slots = new List<Slot>();
         public List<int> deck = new List<int>();
-        public int round, turn;
+        public int round;
+        public int turn = -1;
+        public bool jokerDealt;
         public Slot Current => turn >= 0 && turn < slots.Count ? slots[turn] : null;
     }
     [Serializable]

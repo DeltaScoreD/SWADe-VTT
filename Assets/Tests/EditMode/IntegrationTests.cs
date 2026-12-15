@@ -57,7 +57,7 @@ namespace Swade.Tests
             string folder = Path.Combine(Path.GetTempPath(), "SWADE-Network-" + Guid.NewGuid().ToString("N"));
             var sender = new Campaigns(Path.Combine(folder, "a"));
             var receiver = new Campaigns(Path.Combine(folder, "b"));
-            using var host = new Room(sender, (_, _) => false);
+            using var host = new Room(sender, (kind, key) => kind == "token" && key == "Knight");
             using var client = new Room(receiver, (_, _) => false);
             void Until(Func<bool> done)
             {
@@ -83,12 +83,33 @@ namespace Swade.Tests
                 sender.Store(hash, bytes);
                 host.Submit(new Command("place", key: "map", text: hash));
                 host.Submit(new Command("say", text: "Приватно", n: 1));
+                // Клиент подключается к уже начавшемуся раунду.
+                host.Submit(new Command("place", key: "token", text: "Knight"));
+                var token = host.State.pieces.Last();
+                host.Submit(new Command("joinOrder") { ids = new[] { token.id } });
+                host.Submit(new Command("start"));
                 client.Start(false, "Игрок", "127.0.0.1", port, new string('a', 32));
                 string file = receiver.Image(hash);
                 Until(() => File.Exists(file));
                 CollectionAssert.AreEqual(bytes, File.ReadAllBytes(file));
                 Assert.AreNotEqual(client.Self, host.Self);
                 Assert.IsFalse(client.State.log.Any(e => e.secret || e.message.Contains("Приватно")));
+                Assert.AreEqual(host.State.battle.Current.card, client.State.battle.Current.card);
+                Assert.AreEqual(0, client.State.battle.deck.Count);
+                host.Submit(new Command("owner", token.id, text: client.Self));
+                Until(() => client.State.Piece(token.id).owner == client.Self);
+                bool denied = false;
+                client.Message += msg => denied |= msg.Contains("прав");
+                client.Submit(new Command("end"));
+                Until(() => denied);
+                client.Submit(new Command("next", token.id));
+                Until(() => client.State.battle.round == 2);
+                Assert.AreEqual(host.State.battle.Current.card, client.State.battle.Current.card);
+                host.Submit(new Command("leaveOrder", token.id));
+                Until(() => client.State.battle.slots.Count == 0);
+                Assert.IsNotNull(client.State.Piece(token.id));
+                host.Submit(new Command("drop", token.id));
+                Until(() => client.State.Piece(token.id) == null);
                 var map = host.State.pieces.Single();
                 host.Submit(new Command("object", map.id, "hide"));
                 Until(() => client.State.pieces.Count == 0);

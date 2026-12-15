@@ -47,8 +47,8 @@ namespace Swade
                     return;
                 case "next":
                     Require(game.Current != null && (player.host || state.Piece(game.Current.pieceId)?.owner == player.id));
-                    if (game.turn + 1 == game.slots.Count) Initiative.Deal(state, null, random);
-                    else game.turn++;
+                    Require(string.IsNullOrEmpty(q.id) || q.id == game.Current.pieceId, "Ход уже сменился");
+                    Initiative.Next(state, random);
                     return;
                 case "move":
                 case "rotate":
@@ -91,16 +91,20 @@ namespace Swade
                 case "board":
                     Settings(state.board, q);
                     break;
+                case "joinOrder":
+                    Initiative.Add(state, q.ids, random);
+                    break;
+                case "leaveOrder":
+                    Initiative.Remove(state, q.id);
+                    break;
                 case "start":
                     Initiative.Deal(state, q.ids, random);
                     break;
                 case "turn":
-                    Require(q.n >= 0 && q.n < game.slots.Count);
-                    game.turn = q.n;
-                    break;
-                case "shuffle":
-                    Initiative.Refill(game);
-                    state.Log("Ход", "Колода собрана для следующей раздачи");
+                    int index = game.slots.FindIndex(s => s.pieceId == q.id);
+                    Require(index >= 0 && game.round > 0, "Сначала раздайте карты");
+                    game.turn = index;
+                    game.Current.done = false;
                     break;
                 case "end":
                     state.battle = new Battle();

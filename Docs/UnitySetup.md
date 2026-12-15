@@ -16,13 +16,15 @@
 | Selection/Имя, Жест, Облик, Ещё | Selection | ContextMenuController.RenameToken, PlayAttack, ToggleGear, OpenProperties |
 | Selection/+45°, Удалить | Tools/Selection | TokenRotation.RotateSelected, TokenSelection.DeleteSelectedTokens |
 | Windows/Note/Body/Применить | Canvas | Desk.PlaceNote |
-| Windows/Session/Body/Host/Раздать карты | Canvas | Desk.Battle |
+| Windows/Session/Body/Host/Инициатива | Canvas | Desk.Battle |
 | Initiative Strip/Round/Раунд | Canvas | Activity.Order |
 | Initiative Strip/Cards/Далее | Canvas | Activity.Turn со строкой next |
-| Windows/Initiative/Body/Host | Canvas | Кнопкам «Следующий ход», «Перетасовать», «Сбросить» соответствуют Activity.Turn и строки next, shuffle, end |
+| Windows/Initiative/Body/Host/Добавить | Canvas | Activity.AddSelected |
+| Windows/Initiative/Body/Host/Раздать карты | Canvas | Activity.Turn со строкой start. После первой раздачи подпись меняется на «Новый раунд» |
+| Windows/Initiative/Body/Host/Сбросить | Canvas | Activity.Turn со строкой end |
 | Windows/Dice/Body/d6, Бросить, Очистить | Canvas | Activity.ThrowDie с целым числом 6, RollSelected, ClearDice |
 
-У PlayersRow, FilesRow, ObjectsRow и SlotsRow на кнопке назначен DataRow.Primary с корня этого префаба. В Content этих списков до Play не требуется вставлять строки.
+У PlayersRow, FilesRow, ObjectsRow и SlotsRow основная кнопка вызывает DataRow.Primary с корня префаба. Для SlotsRow кнопка «Убрать» вызывает DataRow.Secondary. До Play не заполняйте Content вручную. [Настройка и проверка инициативы](Initiative.md).
 
 **Если нужна отдельная светлая карточка.** В сцене уже работает компактная строка TMP. Можно заменить её карточкой вручную, без изменения скриптов.
 
@@ -30,7 +32,7 @@
 2. Внутри Cards добавьте UI → Image с именем Card, без исходной картинки, цвет #F4EADB. Снимите Raycast Target. Добавьте Layout Element, Preferred Width 62 и Preferred Height 56. Поставьте Card перед «Фигурка» в порядке детей.
 3. В Card добавьте два TextMeshPro - Text (UI), назовите Rank и Suit. Выровняйте по центру. Для Rank задайте верхнюю половину родителя, размер 18, для Suit нижнюю половину, размер 22. Шрифт скопируйте из «Фигурка». Отключите Raycast Target. Проверьте A, 10, Joker и ♠ ♥ ♦ ♣.
 4. Перетащите Card из Hierarchy в Assets/Table/Canvas, оставьте один экземпляр в сцене. На Canvas → Activity перетащите дочерние TMP в **Card Rank** и **Card Suit**. При двух назначенных ссылках код выводит чёрный и красный на светлой карточке, имя остаётся в Acting. Если карточка не нужна, оставьте оба поля пустыми. Отключите Initiative Strip перед сохранением.
-5. Для отдельной кнопки «Новый раунд» продублируйте «Следующий ход» внутри Windows/Initiative/Body/Host. Поменяйте подпись и строку события Activity.Turn на start. В текущем варианте раунд обновляется после последнего участника автоматически.
+5. Кнопка «Новый раунд» уже есть. Нажмите её для досрочной раздачи. После последнего хода следующий раунд также начнётся автоматически.
 
 ## Animator и префабы
 

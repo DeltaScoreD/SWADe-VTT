@@ -9,7 +9,12 @@ namespace Swade
     {
         public TMP_Text label, primaryText;
         public Button primary;
-        Action action;
+        [Header("Только для SlotsRow")]
+        public Button secondary;
+        public Image background;
+        public Color regular = new Color(.17f, .17f, .2f);
+        public Color current = new Color(.36f, .25f, .14f);
+        Action action, remove;
 
         public void Bind(string text, string caption, Action click)
         {
@@ -20,6 +25,14 @@ namespace Swade
             primaryText.text = caption;
         }
 
+        public void MarkTurn(bool active, Action onRemove)
+        {
+            background.color = active ? current : regular;
+            remove = onRemove;
+            secondary.Show(remove != null);
+        }
+
+        public void Secondary() => remove?.Invoke();
         public void Primary() => action?.Invoke();
     }
 }
