@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d905a36721ddfe84fa14acdeeecc520d, type: 3}
+  m_Name: Catalog
+  m_EditorClassIdentifier: Assembly-CSharp::Swade.ModelCatalog
+  models:
+  - key: Barbarian
+    kind: token
+    label: Barbarian
+    prefab: {fileID: 962908621192818218, guid: d3e115c6d510f554b83954e65358a4e1, type: 3}
+    thumbnail: {fileID: 2800000, guid: 61212ad6012ac8649b91588b99591fc4, type: 3}
+  - key: Knight
+    kind: token
+    label: Knight
+    prefab: {fileID: 6938287625748205531, guid: 4d4cc28172e7cd846ad787e35753518a, type: 3}
+    thumbnail: {fileID: 2800000, guid: abbf1e7bf74de2b40813f26a5e0a6fde, type: 3}
+  - key: Mage
+    kind: token
+    label: Mage
+    prefab: {fileID: 4761638865234698542, guid: 9b7ada1f2aa38bd4e867535d032c47d9, type: 3}
+    thumbnail: {fileID: 2800000, guid: a2ef9a31167d44a4aa5cf4949e88b18d, type: 3}
+  - key: Rogue
+    kind: token
+    label: Rogue
+    prefab: {fileID: 229088011362144849, guid: 2ea57a2565e55384f9a483be022a9603, type: 3}
+    thumbnail: {fileID: 2800000, guid: ce420596ff2ead146968f25b535a81d9, type: 3}
+  - key: Rogue_Hooded
+    kind: token
+    label: Rogue Hooded
+    prefab: {fileID: 8225044103619167712, guid: 7f763fa1c1e42044595c8b01ff0535bf, type: 3}
+    thumbnail: {fileID: 2800000, guid: 1f0b5d2a0c1dbd44ea62df3e6ea8d3fd, type: 3}
+  - key: Skeleton_Mage
+    kind: token
+    label: Skeleton Mage
+    prefab: {fileID: 4153033178152088480, guid: 3168654fb91ec744b97cadec1ce66837, type: 3}
+    thumbnail: {fileID: 2800000, guid: 1416ef0de9aa4324cbd886b69a64a6df, type: 3}
+  - key: Skeleton_Minion
+    kind: token
+    label: Skeleton Minion
+    prefab: {fileID: 6023156980878840707, guid: 0497dbb4ce846b146bf1eb99d856a565, type: 3}
+    thumbnail: {fileID: 2800000, guid: 72c263f3a126eab4ab54154d31c602fe, type: 3}
+  - key: Skeleton_Rogue
+    kind: token
+    label: Skeleton Rogue
+    prefab: {fileID: 7789472426436868133, guid: 2f96427cd3c2ac54b95fb7fdaba1ec57, type: 3}
+    thumbnail: {fileID: 2800000, guid: 5f33a3040fab6084594b3afd446b6ffb, type: 3}
+  - key: Skeleton_Warrior
+    kind: token
+    label: Skeleton Warrior
+    prefab: {fileID: 8302999983603755492, guid: d01be69316223df44b918865528c1942, type: 3}
+    thumbnail: {fileID: 2800000, guid: 1b177751a0569404096319b7f50fdf35, type: 3}
+  - key: barrel_large
+    kind: prop
+    label: barrel large
+    prefab: {fileID: 6116957569062355570, guid: 744eca43de8c32946b47d4e955aaa6fe, type: 3}
+    thumbnail: {fileID: 2800000, guid: 4aede879c2137264e92fccfa94480b11, type: 3}
+  - key: barrel_small_stack
+    kind: prop
+    label: barrel small stack
+    prefab: {fileID: 5975544826181804597, guid: b6e727d509f1c4f4dbd55fe1d19286d5, type: 3}
+    thumbnail: {fileID: 2800000, guid: 0cc0c6f13218f8a478b391437f571029, type: 3}
+  - key: candle_triple
+    kind: prop
+    label: candle triple
+    prefab: {fileID: 5529695833429866287, guid: 8e3af2833510fe04c9d9f49cd674d6d3, type: 3}
+    thumbnail: {fileID: 2800000, guid: 8748c7cf384db3745be935b55061253b, type: 3}
+  - key: chest_gold
+    kind: prop
+    label: chest gold
+    prefab: {fileID: 6065018003529663716, guid: b43baacd68c6401468ef50f0b0e0df39, type: 3}
+    thumbnail: {fileID: 2800000, guid: f7ce9a9279c168543b125c90eefd9cde, type: 3}
+  - key: column
+    kind: prop
+    label: column
+    prefab: {fileID: 2579748867448177937, guid: 067a53dac753b8640bfc5bef20f9c025, type: 3}
+    thumbnail: {fileID: 2800000, guid: d9aae87246cfc4b4aa7c4d0093f1eb5f, type: 3}
+  - key: crates_stacked
+    kind: prop
+    label: crates stacked
+    prefab: {fileID: 2065252970161343053, guid: c21b5df85b482dc45b03da185c94d7f5, type: 3}
+    thumbnail: {fileID: 2800000, guid: f10662a51e5d0c94393372b5072d4521, type: 3}
+  - key: torch_lit
+    kind: prop
+    label: torch lit
+    prefab: {fileID: 849490514945263302, guid: f359210122f78904cac8bba50d89e4c5, type: 3}
+    thumbnail: {fileID: 2800000, guid: 1e9dcc75fed46934b99eaa18be3ef491, type: 3}

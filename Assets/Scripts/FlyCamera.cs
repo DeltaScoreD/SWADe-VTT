@@ -1,69 +1,130 @@
+using Swade;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class FlyCamera : MonoBehaviour
+// Стартовая позиция и наклон берутся из Transform камеры в Game.
+[RequireComponent(typeof(Camera))]
+public sealed class FlyCamera : MonoBehaviour
 {
-    [Header("Скорость")]
-    [SerializeField] float moveSpeed = 10f;       // WASD, единиц в секунду
-    [SerializeField] float verticalSpeed = 8f;    // Shift / Ctrl
-    [SerializeField] float zoomSpeed = 1000000f;     // колесо: единиц на одно деление * 120
-    [SerializeField] float rotateSpeed = 0.2f;    // вращение при зажатом колёсике
-    [SerializeField] float smoothing = 10f;       // чем больше, тем резче
+    [Header("Ввод")]
+    [SerializeField] private Desk interfaceController;
+    [SerializeField] private BoardInput boardInput;
+
+    [Header("Движение")]
+    [SerializeField, Range(2,60)] private float moveSpeed = 10;
+    [SerializeField, Min(0)] private float verticalSpeed = 8;
+    [SerializeField, Min(0)] private float zoomSpeed = .02f;
+    [SerializeField, Min(0)] private float rotateSpeed = .2f;
+    [SerializeField, Min(.1f)] private float smoothing = 10;
 
     [Header("Границы")]
-    [SerializeField] float minHeight = 1f;
-    [SerializeField] float maxHeight = 40f;
-    [SerializeField] float boundsHalfSize = 30f;  // насколько далеко от центра по X и Z
+    [SerializeField, Min(.1f)] private float minHeight = 1;
+    [SerializeField, Min(1)] private float maxHeight = 40;
+    [SerializeField, Min(1)] private float boundsHalfSize = 30;
+    [SerializeField, Tooltip("Расширять пределы для крупных карт, сохраняя заданные значения в Inspector.")]
+    private bool expandForLargeBoards = true;
 
-    float yaw, pitch;
-    Vector3 targetPosition;
+    [Header("Фокус на объекте")]
+    [SerializeField, Range(10,89)] private float focusPitch = 55;
+    [SerializeField, Min(1)] private float focusDistance = 9;
 
-    void Start()
+    private Vector3 startPosition;
+    private Vector3 startAngles;
+    private Vector3 destination;
+    private float pitch;
+    private float yaw;
+    private float boardSize;
+
+    public float Speed
     {
-        // стартовая поза берётся из Transform, который вы выставили в редакторе
-        Vector3 angles = transform.eulerAngles;
-        yaw = angles.y;
-        pitch = angles.x;
-        targetPosition = transform.position;
+        get => moveSpeed;
+        set => moveSpeed = Mathf.Clamp(value, 2, 60);
     }
 
-    void Update()
+    private void Awake()
     {
-        var mouse = Mouse.current;
-        var kb = Keyboard.current;
-        if (mouse == null || kb == null) return;
+        startPosition = transform.position;
+        startAngles = transform.eulerAngles;
+        Center();
+    }
 
-        // вращение: зажато колёсико
-        if (mouse.middleButton.isPressed)
+    public void Center()
+    {
+        destination = startPosition;
+        yaw = startAngles.y;
+        pitch = startAngles.x;
+    }
+
+    public void Frame(Vector3 point)
+    {
+        pitch = focusPitch;
+        destination = point - Quaternion.Euler(pitch, yaw, 0) * Vector3.forward * focusDistance;
+    }
+
+    public void Bounds(float size) => boardSize = size;
+
+    public void TopDown()
+    {
+        pitch = 89;
+        yaw = 0;
+        destination = new Vector3(0, Mathf.Min(maxHeight, 24), -.4f);
+    }
+
+    private void LateUpdate()
+    {
+        if (interfaceController.Typing() || boardInput.CapturesPointer)
         {
-            Vector2 d = mouse.delta.ReadValue();
-            yaw += d.x * rotateSpeed;
-            pitch = Mathf.Clamp(pitch - d.y * rotateSpeed, 10f, 89f);
+            destination = transform.position;
+            return;
         }
 
-        // WASD: только по плоскости XZ, направление берём из поворота камеры вокруг Y
-        float mx = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
-        float mz = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
-        Vector3 planar = Quaternion.Euler(0f, yaw, 0f) * new Vector3(mx, 0f, mz);
-        targetPosition += planar * moveSpeed * Time.deltaTime;
+        if (Keyboard.current != null)
+            Move(Keyboard.current);
+        if (Mouse.current != null && !interfaceController.Over())
+            OrbitAndZoom(Mouse.current);
 
-        // Shift вверх, Ctrl вниз
-        float my = (kb.leftShiftKey.isPressed ? 1f : 0f) - (kb.leftCtrlKey.isPressed ? 1f : 0f);
-        targetPosition.y += my * verticalSpeed * Time.deltaTime;
+        float extent = boundsHalfSize;
+        float ceiling = maxHeight;
+        if (expandForLargeBoards)
+        {
+            extent = Mathf.Max(extent, boardSize * .65f);
+            ceiling = Mathf.Max(ceiling, boardSize * 1.5f);
+        }
+        destination.x = Mathf.Clamp(destination.x, -extent, extent);
+        destination.z = Mathf.Clamp(destination.z, -extent, extent);
+        destination.y = Mathf.Clamp(destination.y, minHeight, Mathf.Max(ceiling, minHeight));
 
-        // колесо: вперёд и назад вдоль взгляда камеры
+        float blend = 1 - Mathf.Exp(-smoothing * Time.deltaTime);
+        Vector3 position = Vector3.Lerp(transform.position, destination, blend);
+        transform.SetPositionAndRotation(position, Quaternion.Euler(pitch, yaw, 0));
+    }
+
+    private void Move(Keyboard keyboard)
+    {
+        Vector3 direction = Vector3.zero;
+        if (keyboard.wKey.isPressed) direction += Vector3.forward;
+        if (keyboard.sKey.isPressed) direction += Vector3.back;
+        if (keyboard.aKey.isPressed) direction += Vector3.left;
+        if (keyboard.dKey.isPressed) direction += Vector3.right;
+
+        Vector3 horizontal = Quaternion.Euler(0, yaw, 0) * direction.normalized;
+        destination += horizontal * (moveSpeed * Time.deltaTime);
+        if (keyboard.leftShiftKey.isPressed) destination.y += verticalSpeed * Time.deltaTime;
+        if (keyboard.cKey.isPressed) destination.y -= verticalSpeed * Time.deltaTime;
+    }
+
+    private void OrbitAndZoom(Mouse mouse)
+    {
+        if (mouse.middleButton.isPressed)
+        {
+            Vector2 delta = mouse.delta.ReadValue();
+            yaw += delta.x * rotateSpeed;
+            pitch = Mathf.Clamp(pitch - delta.y * rotateSpeed, 10, 89);
+        }
+        // В разных режимах Input System один шаг колеса даёт 1 или 120 единиц.
         float scroll = mouse.scroll.ReadValue().y;
-        Vector3 look = Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward;
-        targetPosition += look * scroll * zoomSpeed;
-
-        // границы
-        targetPosition.x = Mathf.Clamp(targetPosition.x, -boundsHalfSize, boundsHalfSize);
-        targetPosition.z = Mathf.Clamp(targetPosition.z, -boundsHalfSize, boundsHalfSize);
-        targetPosition.y = Mathf.Clamp(targetPosition.y, minHeight, maxHeight);
-
-        // плавное движение к цели
-        float k = 1f - Mathf.Exp(-smoothing * Time.deltaTime);
-        transform.position = Vector3.Lerp(transform.position, targetPosition, k);
-        transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        if (Mathf.Abs(scroll) <= 1) scroll *= 120;
+        float distance = Mathf.Clamp(scroll * zoomSpeed, -6, 6);
+        destination += Quaternion.Euler(pitch, yaw, 0) * Vector3.forward * distance;
     }
 }
